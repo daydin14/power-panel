@@ -8,10 +8,12 @@
  * daily drill, game bests). Migration is additive — v1 data survives.
  * v3 (Phase 3): + toolbelt (checklist check state, panel schedules).
  * Additive again — v1/v2 data survives.
+ * v4 (polish): + lotoDone (Grounded lockout/tagout checklist).
+ * Additive — v3 data without lotoDone loads as an empty checklist.
  */
 
 export const STORAGE_KEY = 'power-panel:user-data';
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 export interface RecentItem {
   kind: 'article' | 'calculator' | 'term' | 'section' | 'procedure' | 'diagram' | 'tree' | 'checklist';
@@ -87,6 +89,8 @@ export interface UserData {
   recents: RecentItem[];
   progress: ProgressData;
   toolbelt: ToolbeltData;
+  /** Grounded LOTO checklist: stepId -> checked. */
+  lotoDone: Record<string, boolean>;
 }
 
 export const DEFAULT_PROGRESS: ProgressData = {
@@ -112,6 +116,7 @@ export const DEFAULT_USER_DATA: UserData = {
   recents: [],
   progress: structuredClone(DEFAULT_PROGRESS),
   toolbelt: structuredClone(DEFAULT_TOOLBELT),
+  lotoDone: {},
 };
 
 function migrateProgress(raw: unknown): ProgressData {
@@ -168,6 +173,13 @@ function migrateToolbelt(raw: unknown): ToolbeltData {
   return { checklistState, panelSchedules };
 }
 
+function migrateLotoDone(raw: unknown): Record<string, boolean> {
+  if (!raw || typeof raw !== 'object') return {};
+  return Object.fromEntries(
+    Object.entries(raw as Record<string, unknown>).filter(([, v]) => typeof v === 'boolean'),
+  ) as Record<string, boolean>;
+}
+
 function migrate(raw: unknown): UserData {
   if (!raw || typeof raw !== 'object') return structuredClone(DEFAULT_USER_DATA);
   const data = raw as Partial<UserData> & { schemaVersion?: number };
@@ -179,6 +191,7 @@ function migrate(raw: unknown): UserData {
     recents: Array.isArray(data.recents) ? data.recents.slice(0, 20) : [],
     progress: migrateProgress(data.progress),
     toolbelt: migrateToolbelt(data.toolbelt),
+    lotoDone: migrateLotoDone(data.lotoDone),
   };
 }
 

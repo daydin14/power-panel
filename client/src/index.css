@@ -74,6 +74,34 @@
 
 html {
   scroll-behavior: smooth;
+  /* Keep focused headings/controls clear of the sticky header. */
+  scroll-padding-top: 7.5rem;
+}
+
+/* Keyboard skip link: off-screen until focused. HashRouter owns the URL
+   hash, so the control is a button that focuses #main-content. */
+.skip-to-content {
+  position: absolute;
+  left: 0.75rem;
+  top: -3rem;
+  z-index: 60;
+  border-radius: 0.5rem;
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+  padding: 0.5rem 0.85rem;
+  font-weight: 700;
+}
+.skip-to-content:focus {
+  top: 0.75rem;
+}
+
+/* SVG switch symbols are keyboard-operable; paint a visible focus ring. */
+.diagram-switch:focus {
+  outline: none;
+}
+.diagram-switch:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
 }
 
 body {

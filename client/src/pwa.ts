@@ -2,24 +2,48 @@
 import { registerSW } from 'virtual:pwa-register';
 
 /**
- * Service-worker updates (v0.3.1 polish).
+ * Service-worker updates (v0.3.3 polish).
  *
- * Returning users once saw a stale build until a manual refresh. Now:
- * - registerType 'autoUpdate' + workbox skipWaiting/clientsClaim (see
- *   vite.config.ts): a new service worker activates immediately instead
- *   of waiting for every tab to close.
- * - onNeedRefresh applies the update and reloads once, automatically —
- *   no prompt to dismiss, no stale UI. (In-progress quiz/checklist state
- *   that matters is persisted in localStorage, so a reload is safe.)
- * - We also poll for updates hourly and whenever the tab regains focus,
- *   so a long-lived installed PWA picks up new deploys on its own.
+ * A new deploy used to reload the page as soon as the service worker
+ * activated, which wiped in-progress quizzes and games held only in
+ * React state. Now:
+ * - registerType 'prompt' (see vite.config.ts): a waiting worker does
+ *   not take over until the user chooses to reload.
+ * - onNeedRefresh notifies the UI; Shell shows a toast with
+ *   "Reload to update" so the user applies the new build when ready.
+ * - We still poll for updates hourly and whenever the tab regains
+ *   focus, so a long-lived installed PWA notices new deploys on its own.
  */
+
+type UpdateListener = (ready: boolean) => void;
+
+let updateSW: ((reloadPage?: boolean) => Promise<void>) | undefined;
+let updateReady = false;
+const listeners = new Set<UpdateListener>();
+
+function notify() {
+  for (const listener of listeners) listener(updateReady);
+}
+
+export function subscribePwaUpdate(listener: UpdateListener): () => void {
+  listeners.add(listener);
+  listener(updateReady);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function applyPwaUpdate(): void {
+  void updateSW?.(true);
+}
+
 export function registerPwa() {
   if (!('serviceWorker' in navigator)) return;
-  const updateSW = registerSW({
+  updateSW = registerSW({
     immediate: true,
     onNeedRefresh() {
-      void updateSW(true);
+      updateReady = true;
+      notify();
     },
     onRegisteredSW(_swUrl, registration) {
       if (!registration) return;

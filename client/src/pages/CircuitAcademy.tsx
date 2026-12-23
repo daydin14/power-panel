@@ -66,6 +66,7 @@ export function CircuitAcademyPage() {
             key={t.id}
             role="tab"
             className={`tab ${mode === t.id ? 'tab-active' : ''}`}
+            aria-selected={mode === t.id}
             onClick={() => {
               setMode(t.id);
               if (t.id !== 'quiz') setDaily(false);

@@ -54,6 +54,8 @@ interface AppState {
   resetChecklist: (templateId: string) => void;
   savePanelSchedule: (schedule: PanelSchedule) => void;
   deletePanelSchedule: (scheduleId: string) => void;
+  toggleLotoStep: (stepId: string) => void;
+  resetLoto: () => void;
 }
 
 function applyTheme(name: string) {
@@ -159,6 +161,20 @@ export const useAppStore = create<AppState>((set, get) => {
     deletePanelSchedule: (scheduleId) => {
       const data = structuredClone(get().data);
       data.toolbelt = deleteSchedule(data.toolbelt, scheduleId);
+      saveUserData(data);
+      set({ data });
+    },
+
+    toggleLotoStep: (stepId) => {
+      const data = structuredClone(get().data);
+      data.lotoDone = { ...data.lotoDone, [stepId]: !data.lotoDone[stepId] };
+      saveUserData(data);
+      set({ data });
+    },
+
+    resetLoto: () => {
+      const data = structuredClone(get().data);
+      data.lotoDone = {};
       saveUserData(data);
       set({ data });
     },
