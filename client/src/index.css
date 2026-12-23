@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+@plugin "daisyui" {
+  themes:
+    panel-dark --default,
+    panel-light,
+    dracula,
+    synthwave,
+    forest,
+    retro,
+    business,
+    cupcake;
+}
+
+/* Default: dark panel / schematic — charcoal enclosure, copper & amber. */
+@plugin "daisyui/theme" {
+  name: "panel-dark";
+  default: true;
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: oklch(21% 0.012 260);
+  --color-base-200: oklch(18% 0.012 260);
+  --color-base-300: oklch(27% 0.014 260);
+  --color-base-content: oklch(92% 0.01 250);
+  --color-primary: oklch(76% 0.16 65); /* amber */
+  --color-primary-content: oklch(22% 0.04 65);
+  --color-secondary: oklch(68% 0.13 45); /* copper */
+  --color-secondary-content: oklch(20% 0.03 45);
+  --color-accent: oklch(72% 0.14 210); /* schematic blue */
+  --color-accent-content: oklch(20% 0.03 210);
+  --color-neutral: oklch(30% 0.015 260);
+  --color-neutral-content: oklch(92% 0.01 250);
+  --color-info: oklch(72% 0.14 210);
+  --color-info-content: oklch(20% 0.03 210);
+  --color-success: oklch(72% 0.17 150);
+  --color-success-content: oklch(20% 0.03 150);
+  --color-warning: oklch(82% 0.16 85);
+  --color-warning-content: oklch(24% 0.04 85);
+  --color-error: oklch(68% 0.2 25);
+  --color-error-content: oklch(20% 0.03 25);
+  --radius-selector: 0.75rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1rem;
+}
+
+/* Light field-manual companion. */
+@plugin "daisyui/theme" {
+  name: "panel-light";
+  color-scheme: light;
+  --color-base-100: oklch(98% 0.006 85);
+  --color-base-200: oklch(95% 0.01 85);
+  --color-base-300: oklch(90% 0.014 85);
+  --color-base-content: oklch(25% 0.02 260);
+  --color-primary: oklch(62% 0.16 55);
+  --color-primary-content: oklch(98% 0.01 85);
+  --color-secondary: oklch(55% 0.13 40);
+  --color-secondary-content: oklch(98% 0.01 85);
+  --color-accent: oklch(55% 0.14 225);
+  --color-accent-content: oklch(98% 0.01 85);
+  --color-neutral: oklch(32% 0.02 260);
+  --color-neutral-content: oklch(95% 0.01 85);
+  --color-info: oklch(60% 0.14 225);
+  --color-info-content: oklch(98% 0.01 85);
+  --color-success: oklch(58% 0.16 150);
+  --color-success-content: oklch(98% 0.01 85);
+  --color-warning: oklch(75% 0.16 80);
+  --color-warning-content: oklch(28% 0.04 80);
+  --color-error: oklch(58% 0.21 25);
+  --color-error-content: oklch(98% 0.01 85);
+  --radius-selector: 0.75rem;
+  --radius-field: 0.75rem;
+  --radius-box: 1rem;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100dvh;
+}
+
+/* Blueprint grid backdrop for the home hero. */
+.blueprint-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in oklch, currentColor 7%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in oklch, currentColor 7%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Markdown article body (Ohmbook). */
+.article-body h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 1.6em 0 0.5em;
+}
+.article-body h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 1.3em 0 0.4em;
+}
+.article-body p {
+  margin: 0.7em 0;
+  line-height: 1.7;
+}
+.article-body ul,
+.article-body ol {
+  margin: 0.7em 0 0.7em 1.4em;
+  line-height: 1.7;
+}
+.article-body ul { list-style: disc; }
+.article-body ol { list-style: decimal; }
+.article-body li { margin: 0.3em 0; }
+.article-body code {
+  font-family: ui-monospace, monospace;
+  font-size: 0.92em;
+  padding: 0.1em 0.35em;
+  border-radius: 0.35rem;
+  background: color-mix(in oklch, currentColor 10%, transparent);
+}
+.article-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1em 0;
+  font-size: 0.95em;
+  display: block;
+  overflow-x: auto;
+}
+.article-body th,
+.article-body td {
+  border: 1px solid color-mix(in oklch, currentColor 18%, transparent);
+  padding: 0.45em 0.7em;
+  text-align: left;
+  white-space: nowrap;
+}
+.article-body th {
+  background: color-mix(in oklch, currentColor 8%, transparent);
+  font-weight: 700;
+}
+.article-body blockquote {
+  border-left: 4px solid var(--color-warning);
+  padding: 0.4em 1em;
+  margin: 1em 0;
+  background: color-mix(in oklch, var(--color-warning) 10%, transparent);
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+.article-body strong { font-weight: 700; }

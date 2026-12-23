@@ -33,3 +33,53 @@ See [SPEC.md](SPEC.md) for the full plan and phases. Built in phases,
 one pull request per phase.
 
 🤖 Built with Muse
+
+## Phase status
+
+- **Phase 1 (v0.1.0) — built:** app shell with DP² branding, theme
+  toggle + theme chooser, global search, PWA offline install;
+  **Ohmbook** (11 plain-English articles), **Load Calc** (Ohm's law
+  wheel, voltage drop, conduit fill, box fill, wire & breaker sizing —
+  all with worked solutions), **Spark Notes** (100+ glossary terms).
+  JSON export/import of user data in Settings.
+- **Phase 2 — planned:** Circuit Academy (quizzes/flashcards), Codebook
+  (NEC tables & summaries).
+- **Phase 3 — planned:** Junction (diagrams), WireGuide (procedures),
+  Grounded (troubleshooting/safety), Toolbelt (checklists).
+- **Later:** AI assistant (bring-your-own-key first), text-to-speech
+  read-aloud, accounts/sync only if wanted.
+
+## Develop
+
+```bash
+cd client
+npm install
+npm run dev        # local dev server
+npm test           # Vitest: calculators, content validation, storage
+npm run typecheck
+npm run build      # production build (base /power-panel/)
+```
+
+Stack: React 19 + Vite + TypeScript, Tailwind CSS v4 + DaisyUI v5
+(custom `panel-dark` / `panel-light` themes plus a theme chooser),
+React Router (**HashRouter** — GitHub Pages has no rewrites, so hash
+routes keep deep links and the offline PWA reliable), Zustand, Fuse.js
+search, vite-plugin-pwa. No backend, no API keys, $0 hosting on GitHub
+Pages.
+
+## Accuracy policy
+
+Calculator constants are the published NEC 2023 table values (Table
+310.16 ampacities, Chapter 9 Tables 1/4/5/8, Table 314.16 box fill),
+kept in `client/src/content/tables.ts` with source notes. Every
+calculator is a pure function with unit tests against known values;
+content (duplicate ids, broken cross-links) is validated by tests in
+CI. Summaries are written in our own words; NEC article numbers are
+cited as references, code text is not reproduced.
+
+**New Jersey note:** NJ's Uniform Construction Code adopted the NEC
+2020 (effective 2022). Whether NJ has since adopted the 2023 edition
+should be verified against the current NJ UCC — the table values used
+here are materially the same in both editions for the sizes listed,
+but edition-specific rules (e.g. GFCI locations) do change. Always
+verify against your local AHJ.
