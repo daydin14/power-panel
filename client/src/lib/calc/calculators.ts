@@ -291,6 +291,28 @@ function allowance(sizeId: string): number {
   return size.boxFillAllowance;
 }
 
+/**
+ * Largest conductor size among rows that actually enter the box.
+ * Used as the default EGC / device size when the UI has mixed sizes.
+ */
+export function largestBoxFillSizeId(
+  conductors: { sizeId: string; count: number }[],
+  fallback = '12',
+): string {
+  let bestId = fallback;
+  let bestAllowance = -1;
+  for (const entry of conductors) {
+    if (entry.count <= 0) continue;
+    const size = conductorById(entry.sizeId);
+    const a = size?.boxFillAllowance;
+    if (a !== undefined && a > bestAllowance) {
+      bestAllowance = a;
+      bestId = entry.sizeId;
+    }
+  }
+  return bestAllowance >= 0 ? bestId : fallback;
+}
+
 export function boxFill(input: BoxFillInput): CalcResult<BoxFillResult> {
   const steps: string[] = [];
   let required = 0;

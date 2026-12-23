@@ -13,6 +13,7 @@ import {
 import {
   boxFill,
   conduitFill,
+  largestBoxFillSizeId,
   ohmsLaw,
   voltageDrop,
   wireSizing,
@@ -321,49 +322,91 @@ function ConduitFillCalc() {
 }
 
 function BoxFillCalc() {
-  const [sizeId, setSizeId] = useState('12');
-  const [count, setCount] = useState('4');
+  const [rows, setRows] = useState<ConductorRow[]>([{ sizeId: '12', count: '4' }]);
   const [grounds, setGrounds] = useState('2');
+  const [groundSizeId, setGroundSizeId] = useState('12');
   const [devices, setDevices] = useState('1');
+  const [deviceSizeId, setDeviceSizeId] = useState('12');
   const [clamps, setClamps] = useState(true);
   const [supports, setSupports] = useState('0');
   const [boxVolume, setBoxVolume] = useState('14');
+  const conductors = rows.map((r) => ({ sizeId: r.sizeId, count: num(r.count) ?? 0 }));
+  const largestId = largestBoxFillSizeId(conductors);
   const { result, error } = useCalc(
     () =>
       boxFill({
-        conductors: [{ sizeId, count: num(count) ?? 0 }],
+        conductors,
         groundCount: num(grounds) ?? 0,
-        groundSizeId: sizeId,
+        groundSizeId,
         deviceCount: num(devices) ?? 0,
-        deviceSizeId: sizeId,
+        deviceSizeId,
         internalClamps: clamps,
         fixtureSupports: num(supports) ?? 0,
         boxVolume: num(boxVolume) ?? 0,
       }),
-    [sizeId, count, grounds, devices, clamps, supports, boxVolume],
+    [rows, grounds, groundSizeId, devices, deviceSizeId, clamps, supports, boxVolume],
   );
+  const update = (idx: number, patch: Partial<ConductorRow>) =>
+    setRows(rows.map((r, i) => (i === idx ? { ...r, ...patch } : r)));
+  const boxFillSizes = CONDUCTORS.filter((c) => c.boxFillAllowance);
   return (
     <div className="space-y-4">
       <p className="text-base-content/70 text-sm">
         Count conductors <em>entering</em> the box (pigtails don&apos;t count).
-        Example pre-filled: two 12/2 cables + a receptacle in a 14 in³ box.
+        Add a row for each wire size. Example pre-filled: two 12/2 cables + a
+        receptacle in a 14 in³ box.
       </p>
+      <div className="space-y-2">
+        <span className="font-semibold">Conductors entering</span>
+        {rows.map((row, idx) => (
+          <div key={idx} className="flex items-end gap-2">
+            <div className="flex-1">
+              <Sel value={row.sizeId} onChange={(x) => update(idx, { sizeId: x })}>
+                {boxFillSizes.map((c) => (
+                  <option key={c.id} value={c.id}>{c.label}</option>
+                ))}
+              </Sel>
+            </div>
+            <div className="w-24">
+              <Num value={row.count} onChange={(x) => update(idx, { count: x })} step="1" />
+            </div>
+            <button
+              className="btn btn-ghost btn-sm"
+              onClick={() => setRows(rows.filter((_, i) => i !== idx))}
+              disabled={rows.length === 1}
+              aria-label="Remove conductor row"
+            >
+              ✕
+            </button>
+          </div>
+        ))}
+        <button
+          className="btn btn-outline btn-sm"
+          onClick={() => setRows([...rows, { sizeId: largestId, count: '1' }])}
+        >
+          + Add size
+        </button>
+      </div>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Conductor size">
-          <Sel value={sizeId} onChange={setSizeId}>
-            {CONDUCTORS.filter((c) => c.boxFillAllowance).map((c) => (
+        <Field label="Ground wires entering">
+          <Num value={grounds} onChange={setGrounds} step="1" />
+        </Field>
+        <Field label="Largest ground size" hint="Allowance is based on the largest EGC">
+          <Sel value={groundSizeId} onChange={setGroundSizeId}>
+            {boxFillSizes.map((c) => (
               <option key={c.id} value={c.id}>{c.label}</option>
             ))}
           </Sel>
         </Field>
-        <Field label="Conductors entering">
-          <Num value={count} onChange={setCount} step="1" />
-        </Field>
-        <Field label="Ground wires entering">
-          <Num value={grounds} onChange={setGrounds} step="1" />
-        </Field>
         <Field label="Devices (yokes)">
           <Num value={devices} onChange={setDevices} step="1" />
+        </Field>
+        <Field label="Device conductor size" hint="Largest conductor connected to a device">
+          <Sel value={deviceSizeId} onChange={setDeviceSizeId}>
+            {boxFillSizes.map((c) => (
+              <option key={c.id} value={c.id}>{c.label}</option>
+            ))}
+          </Sel>
         </Field>
         <Field label="Fixture studs/hickeys">
           <Num value={supports} onChange={setSupports} step="1" />

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   boxFill,
   conduitFill,
+  largestBoxFillSizeId,
   ohmsLaw,
   voltageDrop,
   wireSizing,
@@ -158,6 +159,24 @@ describe('box fill (NEC 314.16)', () => {
     });
     // 2×2.25 + (2.25 + 2×0.5625) = 4.5 + 3.375 = 7.875
     expect(value.requiredVolume).toBeCloseTo(7.875);
+  });
+  it('mixed sizes: 2×12 AWG + 2×14 AWG, largest-size clamps/grounds/device', () => {
+    const { value, steps } = boxFill({
+      conductors: [
+        { sizeId: '12', count: 2 },
+        { sizeId: '14', count: 2 },
+      ],
+      groundCount: 2, groundSizeId: '12',
+      deviceCount: 1, deviceSizeId: '12',
+      internalClamps: true, fixtureSupports: 0, boxVolume: 18,
+    });
+    // 2×2.25 + 2×2.00 + 2.25 grounds + 2×2.25 device + 2.25 clamps = 17.50
+    expect(value.requiredVolume).toBeCloseTo(17.5);
+    expect(value.pass).toBe(true);
+    expect(steps.some((s) => s.includes('12 AWG'))).toBe(true);
+    expect(steps.some((s) => s.includes('14 AWG'))).toBe(true);
+    expect(largestBoxFillSizeId([{ sizeId: '14', count: 2 }, { sizeId: '12', count: 2 }])).toBe('12');
+    expect(largestBoxFillSizeId([{ sizeId: '14', count: 0 }])).toBe('12');
   });
   it('rejects sizes outside 14–6 AWG allowances', () => {
     expect(() =>

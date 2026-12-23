@@ -4,7 +4,7 @@ A handbook, field-tool, and learning platform for electricians — apprentice
 to journeyman. Learn the theory, look up the term, run the calculation,
 follow the procedure, all in one panel.
 
-**Live:** https://daydin14.github.io/power-panel/ (after Phase 1 deploy)
+**Live:** https://daydin14.github.io/power-panel/
 
 ## Sections
 
@@ -50,7 +50,8 @@ one pull request per phase.
   burial depths, support distances, GFCI/AFCI by room, working clearances,
   receptacle spacing, standard breaker sizes, box-fill allowances).
   User-data schema migrated v1 → v2 (progress added, nothing lost).
-- **Polish (v0.3.1):** two-row desktop header (all sections + search fit 1024px+), answered-quiz/game contrast, countable 1/16" tape ticks, Codebook deep-links clear filters and scroll, badge/checkbox contrast, theme dropdown closes on select, content-count home badges, diagram label/legend fixes, and PWA auto-update (new deploys activate and reload automatically; hourly + on-focus update checks — no more stale builds for returning users).
+- **Polish (v0.3.1):** two-row desktop header (all sections + search fit 1024px+), answered-quiz/game contrast, countable 1/16" tape ticks, Codebook deep-links clear filters and scroll, badge/checkbox contrast, theme dropdown closes on select, content-count home badges, diagram label/legend fixes, and PWA update checks (hourly + on-focus).
+- **Polish 2 (v0.3.2):** quiz/game choice contrast, Home continue strip, Codebook filter polish, Settings/package version bump.
 
 **Phase 3 (v0.3.0) — built:** **Junction** (7 interactive SVG wiring
   diagrams — single-pole, 3-way, 4-way, GFCI line/load, receptacle
@@ -62,8 +63,15 @@ one pull request per phase.
   with persisted check state + print/CSV/JSON export, panel schedule
   builder, loadouts by job type). All nine sections live. User-data
   schema migrated v2 → v3 (toolbelt added, nothing lost).
+- **Polish 3 (v0.3.3) — this release:** tablet (768–1023px) section nav +
+  search; mobile More menu so all nine sections are reachable; PWA
+  updates prompt before reload (in-progress quizzes/games survive);
+  LOTO checklist persisted (schema v3 → v4); JSON import confirmation;
+  mixed wire sizes in Box Fill; keyboard-accessible diagram switches,
+  skip-to-content, per-route titles, Apple touch icon + Open Graph tags.
 - **Later:** AI assistant (bring-your-own-key first), text-to-speech
-  read-aloud, accounts/sync only if wanted.
+  read-aloud, accounts/sync only if wanted. Layout/animation upgrades
+  and high-value features follow in later pull requests.
 
 ## Develop
 

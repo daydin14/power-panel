@@ -32,7 +32,7 @@ describe('user data export/import', () => {
     expect(restored.recents).toEqual([]);
   });
 
-  it('migrates v1 data (Phase 1) to v3 without losing settings/recents', () => {
+  it('migrates v1 data (Phase 1) to v4 without losing settings/recents', () => {
     const v1 = {
       app: 'daves-power-panel',
       data: {
@@ -42,7 +42,7 @@ describe('user data export/import', () => {
       },
     };
     const restored = importUserData(JSON.stringify(v1));
-    expect(restored.schemaVersion).toBe(3);
+    expect(restored.schemaVersion).toBe(4);
     expect(restored.settings.theme).toBe('synthwave');
     expect(restored.recents).toHaveLength(1);
     expect(restored.progress.quizAttempts).toEqual([]);
@@ -82,7 +82,7 @@ describe('schema v3 migration (Phase 3)', () => {
       },
     };
     const restored = importUserData(JSON.stringify(v2));
-    expect(restored.schemaVersion).toBe(3);
+    expect(restored.schemaVersion).toBe(4);
     expect(restored.settings.theme).toBe('dracula');
     expect(restored.progress.streak.current).toBe(4);
     expect(restored.progress.flashcardMastery['fc-1']).toBe('known');
@@ -122,5 +122,50 @@ describe('schema v3 migration (Phase 3)', () => {
     expect(junk.toolbelt.checklistState).toEqual({ x: { a: true } });
     expect(junk.toolbelt.panelSchedules).toHaveLength(1);
     expect(junk.toolbelt.panelSchedules[0].circuits).toEqual([]);
+  });
+});
+
+describe('schema v4 migration (LOTO persistence)', () => {
+  it('migrates v3 data, preserving toolbelt, adding empty lotoDone', () => {
+    const v3 = {
+      app: 'daves-power-panel',
+      data: {
+        schemaVersion: 3,
+        settings: { theme: 'forest', lastDarkTheme: 'forest', lastLightTheme: 'cupcake' },
+        recents: [],
+        progress: {
+          quizAttempts: [],
+          flashcardMastery: {},
+          streak: { current: 2, longest: 2, lastActiveDate: '2026-12-23' },
+          dailyDrill: { date: null, correct: 0, total: 0 },
+          gameBests: {},
+        },
+        toolbelt: {
+          checklistState: { 'rough-in-inspection': { 'nail-plates': true } },
+          panelSchedules: [],
+        },
+      },
+    };
+    const restored = importUserData(JSON.stringify(v3));
+    expect(restored.schemaVersion).toBe(4);
+    expect(restored.settings.theme).toBe('forest');
+    expect(restored.toolbelt.checklistState['rough-in-inspection']['nail-plates']).toBe(true);
+    expect(restored.lotoDone).toEqual({});
+  });
+
+  it('round-trips LOTO checks and drops non-boolean junk', () => {
+    const data = structuredClone(DEFAULT_USER_DATA);
+    data.lotoDone = { 'identify-sources': true, 'verify-absence': false };
+    const restored = importUserData(exportUserData(data));
+    expect(restored.lotoDone['identify-sources']).toBe(true);
+    expect(restored.lotoDone['verify-absence']).toBe(false);
+
+    const junk = importUserData(
+      JSON.stringify({
+        app: 'daves-power-panel',
+        data: { schemaVersion: 4, lotoDone: { ok: true, bad: 'yes', n: 1 } },
+      }),
+    );
+    expect(junk.lotoDone).toEqual({ ok: true });
   });
 });

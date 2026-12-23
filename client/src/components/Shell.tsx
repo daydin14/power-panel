@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import type { SearchEntry } from '../lib/search';
+import { applyPwaUpdate, subscribePwaUpdate } from '../pwa';
 import { THEMES, isDarkTheme, useAppStore } from '../stores/appStore';
 import { Logo } from './Logo';
 
@@ -18,14 +19,50 @@ const NAV = [
   { to: '/settings', label: 'Settings', icon: '⚙' },
 ];
 
-/** Five-thumb mobile bar; every section is also one tap from Home. */
+/**
+ * Compact mobile bar: four frequent destinations plus More, which lists
+ * every remaining section so Learn, Codebook, and Grounded stay one tap
+ * away without a trip back Home. The next layout PR can replace this
+ * with a DaisyUI drawer/dock.
+ */
 const MOBILE_NAV = [
   NAV[0],
   NAV[5], // Load Calc
   NAV[7], // WireGuide
   NAV[9], // Toolbelt
-  NAV[10], // Settings
 ];
+
+const MOBILE_MORE = NAV.filter(
+  (item) => !MOBILE_NAV.some((primary) => primary.to === item.to),
+);
+
+const APP_TITLE = "Dave's Power Panel — DP²";
+
+const ROUTE_TITLES: { prefix: string; title: string }[] = [
+  { prefix: '/ohmbook', title: "Ohmbook — Dave's Power Panel" },
+  { prefix: '/spark-notes', title: "Spark Notes — Dave's Power Panel" },
+  { prefix: '/circuit-academy', title: "Circuit Academy — Dave's Power Panel" },
+  { prefix: '/junction', title: "Junction — Dave's Power Panel" },
+  { prefix: '/load-calc', title: "Load Calc — Dave's Power Panel" },
+  { prefix: '/codebook', title: "Codebook — Dave's Power Panel" },
+  { prefix: '/wireguide', title: "WireGuide — Dave's Power Panel" },
+  { prefix: '/grounded', title: "Grounded — Dave's Power Panel" },
+  { prefix: '/toolbelt', title: "Toolbelt — Dave's Power Panel" },
+  { prefix: '/settings', title: "Settings — Dave's Power Panel" },
+];
+
+function titleForPath(pathname: string): string {
+  if (pathname === '/') return APP_TITLE;
+  const match = ROUTE_TITLES.find(
+    (r) => pathname === r.prefix || pathname.startsWith(`${r.prefix}/`),
+  );
+  return match?.title ?? `Page not found — Dave's Power Panel`;
+}
+
+function sectionIsActive(pathname: string, to: string): boolean {
+  if (to === '/') return pathname === '/';
+  return pathname === to || pathname.startsWith(`${to}/`);
+}
 
 function ThemeControls() {
   const theme = useAppStore((s) => s.data.settings.theme);
@@ -182,18 +219,65 @@ export function GlobalSearch({ autoFocus = false }: { autoFocus?: boolean }) {
   );
 }
 
+function PwaUpdateBanner() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => subscribePwaUpdate(setReady), []);
+  if (!ready) return null;
+  return (
+    <div className="toast toast-center z-50 mb-[calc(5.5rem+env(safe-area-inset-bottom))] md:mb-4">
+      <div className="alert alert-info shadow-lg" role="status">
+        <span>A new version is ready.</span>
+        <button className="btn btn-sm btn-primary" onClick={() => applyPwaUpdate()}>
+          Reload to update
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function Shell() {
   const location = useLocation();
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement>(null);
+  const moreActive = MOBILE_MORE.some((item) => sectionIsActive(location.pathname, item.to));
+
   useEffect(() => {
     window.scrollTo({ top: 0 });
+    setMoreOpen(false);
+    document.title = titleForPath(location.pathname);
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onClick = (e: MouseEvent) => {
+      if (moreRef.current && !moreRef.current.contains(e.target as Node)) setMoreOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMoreOpen(false);
+    };
+    document.addEventListener('mousedown', onClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onClick);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [moreOpen]);
 
   return (
     <div className="bg-base-100 text-base-content flex min-h-dvh flex-col">
+      {/* HashRouter owns the URL hash, so skip uses a button that focuses main. */}
+      <button
+        type="button"
+        className="skip-to-content"
+        onClick={() => document.getElementById('main-content')?.focus()}
+      >
+        Skip to content
+      </button>
+
       <header className="bg-base-100/85 border-base-300 sticky top-0 z-40 border-b backdrop-blur">
-        {/* Two-row header on lg+: row 1 = brand + search + theme,
-            row 2 = all nine sections + Settings, centered, no overflow
-            or truncation at any width from 1024px up. */}
+        {/* Two-row header from md (768px) up: row 1 = brand + search + theme,
+            row 2 = all nine sections + Settings. Below md the bottom bar
+            carries primary destinations plus a More menu. */}
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5">
           <Link to="/" className="flex shrink-0 items-center gap-2">
             <Logo size="sm" />
@@ -202,13 +286,13 @@ export function Shell() {
             </span>
           </Link>
           <div className="ml-auto flex items-center gap-2">
-            <div className="hidden w-72 lg:block xl:w-80">
+            <div className="hidden w-56 md:block lg:w-72 xl:w-80">
               <GlobalSearch />
             </div>
             <ThemeControls />
           </div>
           <nav
-            className="border-base-300/60 order-3 hidden w-full flex-wrap items-center justify-center gap-0.5 border-t pt-1.5 lg:flex"
+            className="border-base-300/60 order-3 hidden w-full flex-wrap items-center justify-center gap-0.5 border-t pt-1.5 md:flex"
             aria-label="Primary"
           >
             {NAV.slice(1).map((item) => (
@@ -226,9 +310,15 @@ export function Shell() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-10">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-5xl flex-1 px-4 pt-5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] outline-none md:pb-10"
+      >
         <Outlet />
       </main>
+
+      <PwaUpdateBanner />
 
       {/* Mobile bottom nav */}
       <nav
@@ -236,24 +326,62 @@ export function Shell() {
         aria-label="Primary mobile"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
-        <div className="mx-auto grid max-w-lg grid-cols-5">
-          {MOBILE_NAV.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === '/'}
-              className={({ isActive }) =>
-                `flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${
-                  isActive ? 'text-primary' : 'text-base-content/70'
-                }`
-              }
+        <div ref={moreRef} className="relative mx-auto max-w-lg">
+          {moreOpen && (
+            <ul
+              className="menu bg-base-200 border-base-300 absolute right-2 bottom-full left-2 mb-2 rounded-2xl border p-2 shadow-2xl"
+              role="menu"
+              aria-label="More sections"
+            >
+              {MOBILE_MORE.map((item) => (
+                <li key={item.to} role="none">
+                  <NavLink
+                    role="menuitem"
+                    to={item.to}
+                    end={item.to === '/'}
+                    onClick={() => setMoreOpen(false)}
+                    className={({ isActive }) => (isActive ? 'active' : '')}
+                  >
+                    <span aria-hidden>{item.icon}</span> {item.label}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="grid grid-cols-5">
+            {MOBILE_NAV.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/'}
+                className={({ isActive }) =>
+                  `flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${
+                    isActive ? 'text-primary' : 'text-base-content/70'
+                  }`
+                }
+              >
+                <span className="text-lg leading-none" aria-hidden>
+                  {item.icon}
+                </span>
+                {item.label}
+              </NavLink>
+            ))}
+            <button
+              type="button"
+              className={`flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${
+                moreOpen || moreActive ? 'text-primary' : 'text-base-content/70'
+              }`}
+              aria-expanded={moreOpen}
+              aria-haspopup="menu"
+              aria-label="More sections"
+              onClick={() => setMoreOpen((o) => !o)}
             >
               <span className="text-lg leading-none" aria-hidden>
-                {item.icon}
+                ☰
               </span>
-              {item.label}
-            </NavLink>
-          ))}
+              More
+            </button>
+          </div>
         </div>
       </nav>
     </div>

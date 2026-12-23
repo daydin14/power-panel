@@ -12,8 +12,8 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
-      // Registration is manual in src/pwa.ts (auto-reload on update +
+      registerType: 'prompt',
+      // Registration is manual in src/pwa.ts (prompt-to-reload on update +
       // hourly/focus update checks) — don't also inject a register script.
       injectRegister: false,
       includeAssets: ['favicon.svg', 'icons/*.png'],
@@ -41,9 +41,10 @@ export default defineConfig({
       workbox: {
         // Precache the whole app + content so it works with no signal.
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
-        // New deploys take over immediately; src/pwa.ts reloads once so
-        // returning users never sit on a stale build.
-        skipWaiting: true,
+        // New deploys wait until the user taps "Reload to update"
+        // (src/pwa.ts). skipWaiting stays off so an in-progress quiz
+        // or game is not wiped by a surprise reload.
+        skipWaiting: false,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
       },

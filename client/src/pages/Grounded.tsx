@@ -118,7 +118,9 @@ function ArticleSection({ article }: { article: Article }) {
 
 export function GroundedPage() {
   const [params, setParams] = useSearchParams();
-  const [lotoDone, setLotoDone] = useState<Record<string, boolean>>({});
+  const lotoDone = useAppStore((s) => s.data.lotoDone);
+  const toggleLotoStep = useAppStore((s) => s.toggleLotoStep);
+  const resetLoto = useAppStore((s) => s.resetLoto);
   const addRecent = useAppStore((s) => s.addRecent);
 
   const tree = TROUBLE_TREES.find((t) => t.id === params.get('tree'));
@@ -215,7 +217,7 @@ export function GroundedPage() {
           />
           <span className="text-sm">{lotoCount}/{LOTO_STEPS.length}</span>
           {lotoCount > 0 && (
-            <button className="btn btn-ghost btn-xs" onClick={() => setLotoDone({})}>
+            <button className="btn btn-ghost btn-xs" onClick={() => resetLoto()}>
               Reset
             </button>
           )}
@@ -232,7 +234,7 @@ export function GroundedPage() {
                   type="checkbox"
                   className="checkbox checkbox-error mt-0.5 shrink-0"
                   checked={!!lotoDone[step.id]}
-                  onChange={() => setLotoDone((d) => ({ ...d, [step.id]: !d[step.id] }))}
+                  onChange={() => toggleLotoStep(step.id)}
                   aria-label={`LOTO step ${i + 1}`}
                 />
                 <span>

@@ -1,4 +1,11 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type KeyboardEvent, type ReactNode } from 'react';
+
+function activateOnKey(e: KeyboardEvent, onToggle: () => void) {
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    onToggle();
+  }
+}
 
 /**
  * Hand-built interactive SVG wiring diagrams for Junction.
@@ -92,7 +99,14 @@ function SwitchBlade({ x, y, up, label, onToggle }: {
   x: number; y: number; up: boolean; label: string; onToggle: () => void;
 }) {
   return (
-    <g onClick={onToggle} className="cursor-pointer" role="button" aria-label={`Toggle ${label}`}>
+    <g
+      onClick={onToggle}
+      onKeyDown={(e) => activateOnKey(e, onToggle)}
+      tabIndex={0}
+      className="cursor-pointer outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+      role="button"
+      aria-label={`Toggle ${label}, currently ${up ? 'up' : 'down'}`}
+    >
       <circle cx={x} cy={y} r={34} fill="transparent" />
       <circle cx={x - 26} cy={y} r={5} fill="currentColor" />
       <circle cx={x + 26} cy={y - 18} r={5} fill="currentColor" />
@@ -198,7 +212,14 @@ export function FourWayDiagram() {
         <Wire d="M191 168 H285" color={RED} energized={a} />
         <Wire d="M191 204 H285" color={BLUE} energized={!a} />
         {/* 4-way body */}
-        <g onClick={() => setMid(!mid)} className="cursor-pointer" role="button" aria-label="Toggle 4-way switch">
+        <g
+          onClick={() => setMid(!mid)}
+          onKeyDown={(e) => activateOnKey(e, () => setMid(!mid))}
+          tabIndex={0}
+          className="cursor-pointer outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+          role="button"
+          aria-label={`Toggle 4-way switch, currently ${mid ? 'crossed' : 'straight'}`}
+        >
           <rect x={285} y={140} width={70} height={92} rx={10} fill="var(--color-base-200)" stroke="currentColor" strokeOpacity={0.6} strokeWidth={2} />
           {mid ? (
             <>

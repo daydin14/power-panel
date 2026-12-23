@@ -1,45 +1,29 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Disclaimer } from '../components/Logo';
-import { sectionById } from '../content/sections';
-import { exportUserData, importUserData } from '../lib/storage';
+import { exportUserData, importUserData, type UserData } from '../lib/storage';
 import { THEMES, useAppStore } from '../stores/appStore';
 
-/** Honest placeholder for Phase 2/3 sections. */
-export function PlaceholderPage({ sectionId }: { sectionId: string }) {
-  const section = sectionById(sectionId);
-  if (!section) return <NotFoundPage />;
-  return (
-    <div className="mx-auto max-w-2xl space-y-5">
-      <header className="space-y-2 text-center">
-        <div className="text-6xl" aria-hidden>
-          {section.icon}
-        </div>
-        <h1 className="text-3xl font-black">{section.name}</h1>
-        <p className="text-base-content/70">{section.tagline}</p>
-        <span className="badge badge-warning">Coming in Phase {section.phase}</span>
-      </header>
-      <section className="bg-base-200 rounded-2xl p-5">
-        <h2 className="mb-3 font-bold">What&apos;s planned here</h2>
-        <ul className="list-inside list-disc space-y-1.5">
-          {section.planned.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </section>
-      <p className="text-base-content/70 text-center">
-        Dave&apos;s Power Panel is built in phases, one pull request at a time.
-        Meanwhile, these sections are ready:
-      </p>
-      <div className="flex flex-wrap justify-center gap-2">
-        <Link to="/ohmbook" className="btn btn-primary btn-sm rounded-full">Ω Ohmbook</Link>
-        <Link to="/load-calc" className="btn btn-outline btn-sm rounded-full">🧮 Load Calc</Link>
-        <Link to="/spark-notes" className="btn btn-outline btn-sm rounded-full">✦ Spark Notes</Link>
-        <Link to="/circuit-academy" className="btn btn-outline btn-sm rounded-full">🎓 Circuit Academy</Link>
-        <Link to="/codebook" className="btn btn-outline btn-sm rounded-full">📖 Codebook</Link>
-      </div>
-    </div>
+function dataSummary(data: UserData): string[] {
+  const checks = Object.values(data.toolbelt.checklistState).reduce(
+    (n, items) => n + Object.values(items).filter(Boolean).length,
+    0,
   );
+  const loto = Object.values(data.lotoDone).filter(Boolean).length;
+  return [
+    `Theme: ${data.settings.theme}`,
+    `${data.recents.length} recent item${data.recents.length === 1 ? '' : 's'}`,
+    `${data.progress.quizAttempts.length} quiz attempt${data.progress.quizAttempts.length === 1 ? '' : 's'}`,
+    `${Object.keys(data.progress.flashcardMastery).length} flashcard mastery record${
+      Object.keys(data.progress.flashcardMastery).length === 1 ? '' : 's'
+    }`,
+    `Streak: ${data.progress.streak.current} day${data.progress.streak.current === 1 ? '' : 's'}`,
+    `${checks} checklist check${checks === 1 ? '' : 's'}`,
+    `${data.toolbelt.panelSchedules.length} panel schedule${
+      data.toolbelt.panelSchedules.length === 1 ? '' : 's'
+    }`,
+    `${loto} LOTO step${loto === 1 ? '' : 's'} checked`,
+  ];
 }
 
 export function SettingsPage() {
@@ -48,6 +32,7 @@ export function SettingsPage() {
   const replaceData = useAppStore((s) => s.replaceData);
   const fileRef = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [pendingImport, setPendingImport] = useState<UserData | null>(null);
 
   const doExport = () => {
     const blob = new Blob([exportUserData(data)], { type: 'application/json' });
@@ -60,17 +45,25 @@ export function SettingsPage() {
     setMessage({ ok: true, text: 'Exported. Keep that file somewhere safe.' });
   };
 
-  const doImport = async (file: File) => {
+  const stageImport = async (file: File) => {
     try {
       const text = await file.text();
-      replaceData(importUserData(text));
-      setMessage({ ok: true, text: 'Import complete — your data is restored.' });
+      setPendingImport(importUserData(text));
+      setMessage(null);
     } catch (err) {
+      setPendingImport(null);
       setMessage({
         ok: false,
         text: err instanceof Error ? err.message : 'Could not import that file.',
       });
     }
+  };
+
+  const confirmImport = () => {
+    if (!pendingImport) return;
+    replaceData(pendingImport);
+    setPendingImport(null);
+    setMessage({ ok: true, text: 'Import complete — your data is restored.' });
   };
 
   return (
@@ -113,8 +106,9 @@ export function SettingsPage() {
         <h2 className="font-bold">Your data</h2>
         <p className="text-base-content/70 text-sm">
           Theme, recent items, quiz progress, flashcard mastery, streaks,
-          checklist checks, and panel schedules live only in this browser. Export a backup, or import one
-          on a new device.
+          checklist checks, LOTO steps, and panel schedules live only in this
+          browser. Export a backup, or import one on a new device. Import asks
+          before it replaces what is already saved.
         </p>
         <div className="flex flex-wrap gap-2">
           <button className="btn btn-primary btn-sm" onClick={doExport}>
@@ -131,22 +125,70 @@ export function SettingsPage() {
             aria-label="Import data file"
             onChange={(e) => {
               const file = e.target.files?.[0];
-              if (file) void doImport(file);
+              if (file) void stageImport(file);
               e.target.value = '';
             }}
           />
         </div>
         {message && (
-          <p className={message.ok ? 'text-success text-sm' : 'text-error text-sm'}>
+          <p
+            className={message.ok ? 'text-success text-sm' : 'text-error text-sm'}
+            role={message.ok ? 'status' : 'alert'}
+          >
             {message.text}
           </p>
         )}
       </section>
 
+      {pendingImport && (
+        <dialog className="modal modal-open" aria-labelledby="import-confirm-title">
+          <div className="modal-box space-y-3">
+            <h2 id="import-confirm-title" className="text-lg font-bold">
+              Replace saved data?
+            </h2>
+            <p className="text-sm">
+              Importing this backup will overwrite everything currently stored
+              in this browser. This cannot be undone unless you exported first.
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="bg-base-200 rounded-xl p-3">
+                <h3 className="mb-1 text-sm font-semibold">Currently saved</h3>
+                <ul className="text-base-content/80 list-inside list-disc text-sm">
+                  {dataSummary(data).map((line) => (
+                    <li key={`cur-${line}`}>{line}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="bg-base-200 rounded-xl p-3">
+                <h3 className="mb-1 text-sm font-semibold">From the backup file</h3>
+                <ul className="text-base-content/80 list-inside list-disc text-sm">
+                  {dataSummary(pendingImport).map((line) => (
+                    <li key={`new-${line}`}>{line}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            <div className="modal-action">
+              <button className="btn btn-ghost" onClick={() => setPendingImport(null)}>
+                Cancel
+              </button>
+              <button className="btn btn-error" onClick={confirmImport}>
+                Replace my data
+              </button>
+            </div>
+          </div>
+          <form method="dialog" className="modal-backdrop">
+            <button type="button" onClick={() => setPendingImport(null)}>
+              close
+            </button>
+          </form>
+        </dialog>
+      )}
+
       <section className="bg-base-200 space-y-2 rounded-2xl p-5">
         <h2 className="font-bold">About</h2>
         <p className="text-base-content/70 text-sm">
-          Dave&apos;s Power Panel v0.3.2 (Phase 1: Ohmbook, Load Calc, Spark
+          Dave&apos;s Power Panel v0.3.3 (Phase 1: Ohmbook, Load Calc, Spark
           Notes; Phase 2: Circuit Academy, Codebook; Phase 3: Junction,
           WireGuide, Grounded, Toolbelt). Static site, no backend, no accounts, no tracking — install
           it from your browser menu and it works offline.
