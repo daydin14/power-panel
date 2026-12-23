@@ -9,6 +9,8 @@ const NAV = [
   { to: '/ohmbook', label: 'Ohmbook', icon: 'Ω' },
   { to: '/load-calc', label: 'Load Calc', icon: '🧮' },
   { to: '/spark-notes', label: 'Spark Notes', icon: '✦' },
+  { to: '/circuit-academy', label: 'Academy', icon: '🎓' },
+  { to: '/codebook', label: 'Codebook', icon: '📖' },
   { to: '/settings', label: 'Settings', icon: '⚙' },
 ];
 
