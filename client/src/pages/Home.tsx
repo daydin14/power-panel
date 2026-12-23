@@ -2,10 +2,14 @@ import { Link } from 'react-router-dom';
 import { Disclaimer, Logo } from '../components/Logo';
 import { GlobalSearch } from '../components/Shell';
 import { SECTIONS } from '../content/sections';
+import { dateKey, displayStreak } from '../lib/dates';
 import { useAppStore } from '../stores/appStore';
 
 export function Home() {
   const recents = useAppStore((s) => s.data.recents);
+  const progress = useAppStore((s) => s.data.progress);
+  const dailyDone = progress.dailyDrill.date === dateKey();
+  const streak = displayStreak(progress.streak);
   const tiers = ['Learn', 'Field Tools'] as const;
 
   return (
@@ -31,6 +35,26 @@ export function Home() {
           </Link>
           <Link to="/spark-notes" className="btn btn-outline btn-sm rounded-full">
             ✦ Browse the glossary
+          </Link>
+        </div>
+      </section>
+
+      <section className="card bg-base-200 border-primary/40 border" aria-label="Daily drill">
+        <div className="card-body flex-row flex-wrap items-center gap-4 p-5">
+          <span className="text-4xl" aria-hidden>⚡</span>
+          <div className="min-w-52 flex-1">
+            <h2 className="card-title">
+              Daily Drill{' '}
+              {streak > 0 && <span className="badge badge-warning">🔥 {streak}-day streak</span>}
+            </h2>
+            <p className="text-base-content/70 text-sm">
+              {dailyDone
+                ? `Done for today — ${progress.dailyDrill.correct}/${progress.dailyDrill.total}. Tomorrow's five questions are already waiting.`
+                : 'Five questions from Circuit Academy. Two minutes, every day, keeps the trade sharp.'}
+            </p>
+          </div>
+          <Link to="/circuit-academy?mode=daily" className="btn btn-primary">
+            {dailyDone ? 'Replay drill' : 'Start drill'}
           </Link>
         </div>
       </section>
@@ -76,7 +100,7 @@ export function Home() {
                       <h3 className="card-title text-lg">{s.name}</h3>
                       <p className="text-base-content/70 text-sm">{s.tagline}</p>
                     </div>
-                    {s.phase > 1 && (
+                    {s.phase > 2 && (
                       <span className="badge badge-warning badge-sm ml-auto shrink-0">
                         Phase {s.phase}
                       </span>
@@ -92,7 +116,7 @@ export function Home() {
       <footer className="space-y-2 pt-2">
         <Disclaimer />
         <p className="text-base-content/50 text-xs">
-          Phase 1 · v0.1.0 · Built in phases, one pull request per phase. Your
+          Phase 2 · v0.2.0 · Built in phases, one pull request per phase. Your
           data stays in your browser — export it anytime from Settings.
         </p>
       </footer>
