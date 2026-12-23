@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { BookmarkButton } from '../components/BookmarkButton';
 import { Disclaimer } from '../components/Logo';
 import { CODEBOOK_TABLES } from '../content/codebook';
 import type { CodeTable } from '../lib/types';
@@ -65,6 +66,12 @@ function TableCard({
         {table.category && <span className="badge badge-outline badge-sm">{table.category}</span>}
       </button>
       <div className="collapse-content space-y-3">
+        <BookmarkButton
+          kind="table"
+          id={table.id}
+          title={table.title}
+          path={`/codebook?table=${table.id}`}
+        />
         {table.summary && <p className="text-base-content/80">{table.summary}</p>}
         <div className="max-w-full overflow-x-auto">
           <table className="table-zebra table-sm table w-full">

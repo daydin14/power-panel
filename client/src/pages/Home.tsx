@@ -8,6 +8,7 @@ import { useAppStore } from '../stores/appStore';
 
 export function Home() {
   const recents = useAppStore((s) => s.data.recents);
+  const bookmarks = useAppStore((s) => s.data.bookmarks);
   const progress = useAppStore((s) => s.data.progress);
   const dailyDone = progress.dailyDrill.date === dateKey();
   const streak = displayStreak(progress.streak);
@@ -95,6 +96,27 @@ export function Home() {
         </div>
       </section>
 
+      {bookmarks.length > 0 && (
+        <section aria-label="Bookmarks" className="home-enter">
+          <h2 className="mb-3 text-lg font-bold">★ Bookmarks</h2>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {bookmarks.map((b) => (
+              <Link
+                key={`${b.kind}-${b.id}`}
+                to={b.path}
+                viewTransition
+                className="card bg-base-200 border-base-300 lift-card border"
+              >
+                <div className="card-body p-4">
+                  <span className="badge badge-sm badge-outline capitalize">{b.kind}</span>
+                  <span className="font-semibold">{b.title}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
       {recents.length > 0 && (
         <section aria-label="Continue where you left off" className="home-enter">
           <h2 className="mb-3 text-lg font-bold">Continue where you left off</h2>
@@ -153,7 +175,7 @@ export function Home() {
       <footer className="space-y-2 pt-2">
         <Disclaimer />
         <p className="text-base-content/50 text-xs">
-          v0.4.0 · All nine sections live · Built in phases, one pull request per phase. Your
+          v0.5.0 · All nine sections live · Built in phases, one pull request per phase. Your
           data stays in your browser — export it anytime from Settings.
         </p>
       </footer>

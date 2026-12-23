@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Fuse from 'fuse.js';
+import { BookmarkButton } from '../components/BookmarkButton';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { ReadAloud } from '../components/ReadAloud';
 import { GLOSSARY, GLOSSARY_CATEGORIES, termById } from '../content/glossary';
 import { useAppStore } from '../stores/appStore';
 
@@ -146,6 +148,13 @@ export function TermPage() {
             </span>
           ))}
         </div>
+        <BookmarkButton
+          kind="term"
+          id={term.id}
+          title={term.term}
+          path={`/spark-notes/${term.id}`}
+        />
+        <ReadAloud text={`${term.term}. ${term.definition}${term.detail ? ` ${term.detail}` : ''}`} />
       </header>
       <p className="text-lg leading-relaxed">{term.definition}</p>
       {term.detail && <p className="leading-relaxed">{term.detail}</p>}

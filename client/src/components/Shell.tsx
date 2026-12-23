@@ -276,7 +276,22 @@ export function Shell() {
     window.scrollTo({ top: 0 });
     setDrawerOpen(false);
     document.title = titleForPath(location.pathname);
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   }, [location.pathname]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== '/') return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target as HTMLElement | null)?.isContentEditable) {
+        return;
+      }
+      e.preventDefault();
+      document.querySelector<HTMLInputElement>('input[aria-label="Search Dave\'s Power Panel"]')?.focus();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -328,6 +343,9 @@ export function Shell() {
             </div>
             <ThemeControls />
           </div>
+          <p className="text-base-content/50 hidden w-full text-xs md:block">
+            Keyboard: <kbd className="kbd kbd-xs">/</kbd> search · <kbd className="kbd kbd-xs">1</kbd>–<kbd className="kbd kbd-xs">4</kbd> quiz answers
+          </p>
         </header>
 
         <main

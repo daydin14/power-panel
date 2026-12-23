@@ -10,10 +10,12 @@
  * Additive again — v1/v2 data survives.
  * v4 (polish): + lotoDone (Grounded lockout/tagout checklist).
  * Additive — v3 data without lotoDone loads as an empty checklist.
+ * v5 (features): + bookmarks, calculator history, mock exam results.
+ * Additive — v4 data without those fields loads empty lists.
  */
 
 export const STORAGE_KEY = 'power-panel:user-data';
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 export interface RecentItem {
   kind: 'article' | 'calculator' | 'term' | 'section' | 'procedure' | 'diagram' | 'tree' | 'checklist';
@@ -25,7 +27,7 @@ export interface RecentItem {
 
 export interface QuizAttempt {
   at: number; // epoch ms
-  mode: 'topic' | 'timed' | 'daily' | 'mixed';
+  mode: 'topic' | 'timed' | 'daily' | 'mixed' | 'mock';
   topic?: string;
   correct: number;
   total: number;
@@ -51,6 +53,36 @@ export interface ProgressData {
     total: number;
   };
   gameBests: Record<string, { score: number; total: number; at: number }>;
+  mockExams: MockExamResult[];
+}
+
+export interface MockExamResult {
+  at: number;
+  correct: number;
+  total: number;
+  pct: number;
+  passed: boolean;
+  durationSec: number;
+  byTopic: Record<string, { correct: number; total: number }>;
+}
+
+export type BookmarkKind = 'article' | 'term' | 'table' | 'procedure';
+
+export interface Bookmark {
+  kind: BookmarkKind;
+  id: string;
+  title: string;
+  path: string;
+  at: number;
+}
+
+export interface CalcHistoryEntry {
+  id: string;
+  calculatorId: string;
+  label: string;
+  inputs: Record<string, string>;
+  summary: string;
+  at: number;
 }
 
 export interface PanelCircuit {
@@ -91,6 +123,8 @@ export interface UserData {
   toolbelt: ToolbeltData;
   /** Grounded LOTO checklist: stepId -> checked. */
   lotoDone: Record<string, boolean>;
+  bookmarks: Bookmark[];
+  calcHistory: CalcHistoryEntry[];
 }
 
 export const DEFAULT_PROGRESS: ProgressData = {
@@ -99,6 +133,7 @@ export const DEFAULT_PROGRESS: ProgressData = {
   streak: { current: 0, longest: 0, lastActiveDate: null },
   dailyDrill: { date: null, correct: 0, total: 0 },
   gameBests: {},
+  mockExams: [],
 };
 
 export const DEFAULT_TOOLBELT: ToolbeltData = {
@@ -117,6 +152,8 @@ export const DEFAULT_USER_DATA: UserData = {
   progress: structuredClone(DEFAULT_PROGRESS),
   toolbelt: structuredClone(DEFAULT_TOOLBELT),
   lotoDone: {},
+  bookmarks: [],
+  calcHistory: [],
 };
 
 function migrateProgress(raw: unknown): ProgressData {
@@ -132,7 +169,37 @@ function migrateProgress(raw: unknown): ProgressData {
     dailyDrill: { ...DEFAULT_PROGRESS.dailyDrill, ...(p.dailyDrill ?? {}) },
     gameBests:
       p.gameBests && typeof p.gameBests === 'object' ? p.gameBests : {},
+    mockExams: Array.isArray(p.mockExams) ? p.mockExams.slice(0, 50) : [],
   };
+}
+
+function migrateBookmarks(raw: unknown): Bookmark[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((b): b is Bookmark => !!b && typeof b === 'object' && typeof (b as Bookmark).id === 'string')
+    .map((b) => ({
+      kind: b.kind,
+      id: b.id,
+      title: typeof b.title === 'string' ? b.title : b.id,
+      path: typeof b.path === 'string' ? b.path : '/',
+      at: typeof b.at === 'number' ? b.at : Date.now(),
+    }))
+    .slice(0, 100);
+}
+
+function migrateCalcHistory(raw: unknown): CalcHistoryEntry[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((e): e is CalcHistoryEntry => !!e && typeof e === 'object' && typeof (e as CalcHistoryEntry).id === 'string')
+    .map((e) => ({
+      id: e.id,
+      calculatorId: typeof e.calculatorId === 'string' ? e.calculatorId : '',
+      label: typeof e.label === 'string' ? e.label : 'Saved calculation',
+      inputs: e.inputs && typeof e.inputs === 'object' ? e.inputs : {},
+      summary: typeof e.summary === 'string' ? e.summary : '',
+      at: typeof e.at === 'number' ? e.at : Date.now(),
+    }))
+    .slice(0, 40);
 }
 
 function migrateToolbelt(raw: unknown): ToolbeltData {
@@ -192,6 +259,8 @@ function migrate(raw: unknown): UserData {
     progress: migrateProgress(data.progress),
     toolbelt: migrateToolbelt(data.toolbelt),
     lotoDone: migrateLotoDone(data.lotoDone),
+    bookmarks: migrateBookmarks(data.bookmarks),
+    calcHistory: migrateCalcHistory(data.calcHistory),
   };
 }
 

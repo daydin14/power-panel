@@ -69,16 +69,20 @@ one pull request per phase.
   LOTO checklist persisted (schema v3 → v4); JSON import confirmation;
   mixed wire sizes in Box Fill; keyboard-accessible diagram switches,
   skip-to-content, per-route titles, Apple touch icon + Open Graph tags.
-- **Layout & motion (v0.4.0) — this release:** DaisyUI drawer sidebar
+- **Layout & motion (v0.4.0):** DaisyUI drawer sidebar
   grouped into Learn / Field Tools / Settings (persistent on large
   screens, collapsible on tablet); mobile DaisyUI dock with More opening
   the drawer; breadcrumbs, Ohmbook/WireGuide TOC rails, Codebook
   collapse accordions, Home stats dashboard, skeleton route loaders,
   toast feedback, icon tooltips; reduced-motion-safe card entrances,
   flashcard 3D flip, progress/theme transitions, and View Transitions.
-- **Later:** AI assistant (bring-your-own-key first), text-to-speech
-  read-aloud, accounts/sync only if wanted. High-value features follow
-  in a later pull request.
+- **High-value features (v0.5.0) — this release:** five new Load Calc
+  tools (motor FLA/OCPD, transformer, dwelling service, conduit offsets,
+  parallel conductors); Circuit Academy mock exams; bookmarks; saved
+  calculator history and share links; `/` search and `1`–`4` answer keys;
+  read-aloud on Ohmbook articles and Spark Notes terms. Schema v4 → v5.
+- **Later:** AI assistant (bring-your-own-key first), accounts/sync only
+  if wanted.
 
 ## Develop
 
