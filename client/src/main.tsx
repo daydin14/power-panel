@@ -34,6 +34,9 @@ const lazyFallback = (
 import { ArticlePage, OhmbookList } from './pages/Ohmbook';
 import { SparkNotesList, TermPage } from './pages/SparkNotes';
 import './index.css';
+import { registerPwa } from './pwa';
+
+registerPwa();
 
 /**
  * HashRouter: GitHub Pages is static hosting with no rewrites, so hash
