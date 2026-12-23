@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { marked } from 'marked';
+import { Breadcrumbs } from '../components/Breadcrumbs';
 import { Disclaimer } from '../components/Logo';
 import { DIAGRAM_COMPONENTS } from '../components/diagrams';
 import { BLUEPRINT_SYMBOLS, DIAGRAMS, SCENARIOS } from '../content/junction';
@@ -92,9 +93,13 @@ export function JunctionPage() {
     const procedure = PROCEDURES.find((p) => p.id === diagram.relatedProcedure);
     return (
       <article className="mx-auto max-w-4xl space-y-5">
-        <button className="btn btn-ghost btn-sm -ml-2" onClick={() => setParams({})}>
-          ← Junction
-        </button>
+        <Breadcrumbs
+          items={[
+            { label: 'Home', to: '/' },
+            { label: 'Junction', to: '/junction' },
+            { label: diagram.title },
+          ]}
+        />
         <header className="space-y-2">
           <h1 className="text-3xl font-black tracking-tight">🔀 {diagram.title}</h1>
           <p className="text-base-content/70 text-lg">{diagram.summary}</p>
@@ -150,9 +155,13 @@ export function JunctionPage() {
   if (scenario) {
     return (
       <article className="mx-auto max-w-3xl space-y-5">
-        <button className="btn btn-ghost btn-sm -ml-2" onClick={() => setParams({})}>
-          ← Junction
-        </button>
+        <Breadcrumbs
+          items={[
+            { label: 'Home', to: '/' },
+            { label: 'Junction', to: '/junction' },
+            { label: scenario.title },
+          ]}
+        />
         <header className="space-y-2">
           <h1 className="text-3xl font-black tracking-tight">🧭 {scenario.title}</h1>
           <p className="text-base-content/70 text-lg">{scenario.summary}</p>

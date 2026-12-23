@@ -75,7 +75,42 @@
 html {
   scroll-behavior: smooth;
   /* Keep focused headings/controls clear of the sticky header. */
-  scroll-padding-top: 7.5rem;
+  scroll-padding-top: 5.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html,
+  body,
+  .btn,
+  .card,
+  .badge,
+  .input,
+  .select,
+  .menu,
+  header,
+  aside {
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.18s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
 
 /* Keyboard skip link: off-screen until focused. HashRouter owns the URL
@@ -106,6 +141,28 @@ html {
 
 body {
   min-height: 100dvh;
+  overflow-x: clip;
+}
+
+/* DaisyUI menu titles default to a faint opacity that fails contrast on
+   several built-in themes. Keep group labels readable. */
+.menu .menu-title {
+  color: var(--color-base-content);
+  opacity: 1;
+  font-weight: 700;
+}
+
+.stat-title,
+.stat-desc {
+  color: var(--color-base-content);
+  opacity: 0.88;
+}
+
+/* Keep secondary copy readable on light DaisyUI themes such as retro. */
+.text-base-content\/70,
+.text-base-content\/60,
+.text-base-content\/50 {
+  color: color-mix(in oklch, var(--color-base-content) 88%, transparent);
 }
 
 /* Blueprint grid backdrop for the home hero. */
@@ -186,18 +243,58 @@ body {
   .wire-energized { animation: none; }
 }
 
-/* Print: Toolbelt checklists / panel schedules print clean. */
+/* Print: Toolbelt checklists / panel schedules print clean.
+   Hide the app chrome only — page <header> titles must still print. */
 @media print {
-  header, nav, .no-print { display: none !important; }
+  .drawer-content > header,
+  .drawer-side,
+  .dock,
+  .toc-rail,
+  .toast,
+  .no-print,
+  .skip-to-content,
+  .breadcrumbs {
+    display: none !important;
+  }
+  .drawer, .drawer-content { display: block !important; }
   main { padding: 0 !important; max-width: none !important; }
-  body { background: #fff !important; }
-  .print-sheet {
+  body, .collapse, .card, .print-sheet {
     color: #000 !important;
     background: #fff !important;
+  }
+  .print-sheet {
     border: 1px solid #999 !important;
     box-shadow: none !important;
   }
   .print-sheet * { color: #000 !important; }
+  table, th, td, tr, .table :where(th, td) {
+    color: #000 !important;
+    background: #fff !important;
+    border-color: #999 !important;
+  }
+  .table-zebra tbody tr:nth-child(even),
+  .table-zebra tbody tr:nth-child(even) :where(th, td) {
+    background: #f2f2f2 !important;
+  }
+  .collapse,
+  .collapse.collapse-open,
+  .collapse:not(.collapse-open) {
+    display: grid !important;
+    grid-template-rows: max-content auto !important;
+  }
+  .collapse-content,
+  .collapse > input:checked ~ .collapse-content,
+  .collapse.collapse-open .collapse-content,
+  .collapse:not(.collapse-open) .collapse-content {
+    display: block !important;
+    visibility: visible !important;
+    content-visibility: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    min-height: fit-content !important;
+    padding-bottom: 1rem !important;
+  }
 }
 
 /* Polish (v0.3.1): badges must never clip text. DaisyUI fixes badge height
@@ -271,4 +368,93 @@ body {
 }
 .scroll-strip > * {
   scroll-snap-align: start;
+}
+
+/* Layout PR: card hover lift + staggered home entrance. */
+.lift-card {
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lift-card:hover {
+    transform: translateY(-0.125rem);
+    box-shadow: 0 10px 24px color-mix(in oklch, var(--color-base-content) 12%, transparent);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-enter {
+    animation: fade-up 0.35s ease both;
+  }
+}
+
+.progress {
+  transition: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .progress::-webkit-progress-value {
+    transition: width 0.25s ease;
+  }
+  .progress::-moz-progress-bar {
+    transition: width 0.25s ease;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .streak-pulse {
+    animation: streak-pulse 1.8s ease-in-out infinite;
+  }
+}
+@keyframes streak-pulse {
+  0%,
+  100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+/* Flashcard 3D flip. Reduced-motion users get an instant face swap. */
+.flip-scene {
+  perspective: 1200px;
+}
+.flip-card {
+  display: grid;
+  transform-style: preserve-3d;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flip-card {
+    transition: transform 0.45s ease;
+  }
+}
+.flip-card.is-flipped {
+  transform: rotateY(180deg);
+}
+.flip-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+}
+.flip-back {
+  transform: rotateY(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .flip-card,
+  .flip-card.is-flipped {
+    transform: none;
+  }
+  .flip-face {
+    backface-visibility: visible;
+    transform: none;
+  }
+  .flip-card:not(.is-flipped) .flip-back { display: none; }
+  .flip-card.is-flipped .flip-front { display: none; }
 }

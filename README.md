@@ -63,15 +63,22 @@ one pull request per phase.
   with persisted check state + print/CSV/JSON export, panel schedule
   builder, loadouts by job type). All nine sections live. User-data
   schema migrated v2 → v3 (toolbelt added, nothing lost).
-- **Polish 3 (v0.3.3) — this release:** tablet (768–1023px) section nav +
+- **Polish 3 (v0.3.3):** tablet (768–1023px) section nav +
   search; mobile More menu so all nine sections are reachable; PWA
   updates prompt before reload (in-progress quizzes/games survive);
   LOTO checklist persisted (schema v3 → v4); JSON import confirmation;
   mixed wire sizes in Box Fill; keyboard-accessible diagram switches,
   skip-to-content, per-route titles, Apple touch icon + Open Graph tags.
+- **Layout & motion (v0.4.0) — this release:** DaisyUI drawer sidebar
+  grouped into Learn / Field Tools / Settings (persistent on large
+  screens, collapsible on tablet); mobile DaisyUI dock with More opening
+  the drawer; breadcrumbs, Ohmbook/WireGuide TOC rails, Codebook
+  collapse accordions, Home stats dashboard, skeleton route loaders,
+  toast feedback, icon tooltips; reduced-motion-safe card entrances,
+  flashcard 3D flip, progress/theme transitions, and View Transitions.
 - **Later:** AI assistant (bring-your-own-key first), text-to-speech
-  read-aloud, accounts/sync only if wanted. Layout/animation upgrades
-  and high-value features follow in later pull requests.
+  read-aloud, accounts/sync only if wanted. High-value features follow
+  in a later pull request.
 
 ## Develop
 

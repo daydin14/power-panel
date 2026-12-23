@@ -51,7 +51,7 @@ export function CircuitAcademyPage() {
           </p>
         </div>
         <div className="flex gap-2">
-          <span className="badge badge-warning badge-lg" title="Daily study streak">
+          <span className="badge badge-warning badge-lg streak-pulse" title="Daily study streak">
             🔥 {streak}-day streak
           </span>
           <span className="badge badge-outline badge-lg">
@@ -512,24 +512,22 @@ function Flashcards() {
       ) : (
         <>
           <button
-            className="card bg-base-200 border-base-300 hover:border-primary/60 w-full border text-left transition-colors"
+            className="flip-scene w-full text-left"
             onClick={() => setFlipped((f) => !f)}
             aria-label={flipped ? 'Show front of card' : 'Flip card to see answer'}
           >
-            <div className="card-body min-h-56 items-center justify-center space-y-3 p-6 text-center">
-              <span className="badge badge-outline badge-sm">{card.category}</span>
-              {!flipped ? (
-                <>
-                  <p className="text-2xl font-black">{card.front}</p>
-                  <p className="text-base-content/50 text-sm">Tap to flip</p>
-                </>
-              ) : (
-                <>
-                  <p className="text-base-content/60 font-semibold">{card.front}</p>
-                  <p className="max-w-xl text-lg">{card.back}</p>
-                  {card.necRef && <span className="badge badge-outline badge-sm">{card.necRef}</span>}
-                </>
-              )}
+            <div className={`flip-card card bg-base-200 border-base-300 w-full border ${flipped ? 'is-flipped' : ''}`}>
+              <div className="flip-face flip-front card-body min-h-56 items-center justify-center space-y-3 p-6 text-center">
+                <span className="badge badge-outline badge-sm">{card.category}</span>
+                <p className="text-2xl font-black">{card.front}</p>
+                <p className="text-base-content/50 text-sm">Tap to flip</p>
+              </div>
+              <div className="flip-face flip-back card-body min-h-56 items-center justify-center space-y-3 p-6 text-center">
+                <span className="badge badge-outline badge-sm">{card.category}</span>
+                <p className="text-base-content/60 font-semibold">{card.front}</p>
+                <p className="max-w-xl text-lg">{card.back}</p>
+                {card.necRef && <span className="badge badge-outline badge-sm">{card.necRef}</span>}
+              </div>
             </div>
           </button>
           <div className="flex flex-wrap items-center justify-center gap-2">

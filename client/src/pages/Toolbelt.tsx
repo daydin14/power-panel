@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { Breadcrumbs } from '../components/Breadcrumbs';
 import { Disclaimer } from '../components/Logo';
+import { showToast } from '../lib/toast';
 import { CHECKLISTS, LOADOUTS } from '../content/toolbelt';
 import type { PanelCircuit, PanelSchedule } from '../lib/storage';
 import {
@@ -61,9 +63,15 @@ export function ToolbeltPage() {
     const progress = checklistProgress(checklist, state);
     return (
       <div className="mx-auto max-w-3xl space-y-5">
-        <button className="btn btn-ghost btn-sm -ml-2 no-print" onClick={() => setParams({ tab: 'checklists' })}>
-          ← Toolbelt checklists
-        </button>
+        <div className="no-print">
+          <Breadcrumbs
+            items={[
+              { label: 'Home', to: '/' },
+              { label: 'Toolbelt', to: '/toolbelt' },
+              { label: checklist.title },
+            ]}
+          />
+        </div>
         <section className="print-sheet bg-base-200 rounded-2xl p-5">
           <header className="space-y-1">
             <h1 className="text-2xl font-black">🧰 {checklist.title}</h1>
@@ -112,7 +120,10 @@ export function ToolbeltPage() {
           </button>
           <button
             className="btn btn-outline btn-sm"
-            onClick={() => download(`${checklist.id}.csv`, checklistToCsv(checklist, state))}
+            onClick={() => {
+              download(`${checklist.id}.csv`, checklistToCsv(checklist, state));
+              showToast('Checklist CSV exported.');
+            }}
           >
             ⬇ Export CSV
           </button>
@@ -379,6 +390,7 @@ export function ToolbeltPage() {
               onClick={() => {
                 saveSchedule(draft);
                 setSavedNote('Saved ✓');
+                showToast('Panel schedule saved.');
               }}
             >
               💾 Save schedule

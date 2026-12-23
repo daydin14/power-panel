@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Disclaimer, Logo } from '../components/Logo';
 import { GlobalSearch } from '../components/Shell';
 import { SECTIONS } from '../content/sections';
+import { allFlashcards } from '../lib/academy';
 import { dateKey, displayStreak } from '../lib/dates';
 import { useAppStore } from '../stores/appStore';
 
@@ -10,11 +11,14 @@ export function Home() {
   const progress = useAppStore((s) => s.data.progress);
   const dailyDone = progress.dailyDrill.date === dateKey();
   const streak = displayStreak(progress.streak);
+  const cards = allFlashcards();
+  const known = cards.filter((c) => progress.flashcardMastery[c.id] === 'known').length;
+  const quizzes = progress.quizAttempts.length;
   const tiers = ['Learn', 'Field Tools'] as const;
 
   return (
     <div className="space-y-8">
-      <section className="blueprint-grid border-base-300 rounded-3xl border px-5 py-8 text-center sm:py-10">
+      <section className="blueprint-grid border-base-300 home-enter rounded-3xl border px-5 py-8 text-center sm:py-10">
         <Logo size="lg" />
         <h1 className="mt-2 text-3xl font-black tracking-tight sm:text-4xl">
           Dave&apos;s Power Panel
@@ -27,25 +31,57 @@ export function Home() {
           <GlobalSearch />
         </div>
         <div className="mt-4 flex flex-wrap justify-center gap-2 text-sm">
-          <Link to="/load-calc/voltage-drop" className="btn btn-primary btn-sm rounded-full">
+          <Link to="/load-calc/voltage-drop" viewTransition className="btn btn-primary btn-sm rounded-full">
             🧮 Voltage drop calc
           </Link>
-          <Link to="/ohmbook/grounding-vs-bonding" className="btn btn-outline btn-sm rounded-full">
+          <Link to="/ohmbook/grounding-vs-bonding" viewTransition className="btn btn-outline btn-sm rounded-full">
             ⏚ Grounding vs bonding
           </Link>
-          <Link to="/spark-notes" className="btn btn-outline btn-sm rounded-full">
+          <Link to="/spark-notes" viewTransition className="btn btn-outline btn-sm rounded-full">
             ✦ Browse the glossary
           </Link>
         </div>
       </section>
 
-      <section className="card bg-base-200 border-primary/40 border" aria-label="Daily drill">
+      <section aria-label="Study stats" className="home-enter">
+        <div className="stats stats-vertical bg-base-200 sm:stats-horizontal w-full shadow">
+          <div className="stat">
+            <div className="stat-title">🔥 Streak</div>
+            <div className="stat-value text-3xl">
+              {streak > 0 ? (
+                <span className="streak-pulse inline-block">{streak}</span>
+              ) : (
+                streak
+              )}
+            </div>
+            <div className="stat-desc">day{streak === 1 ? '' : 's'} · longest {progress.streak.longest}</div>
+          </div>
+          <div className="stat">
+            <div className="stat-title">❓ Quizzes</div>
+            <div className="stat-value text-3xl">{quizzes}</div>
+            <div className="stat-desc">
+              {dailyDone
+                ? `Daily drill ${progress.dailyDrill.correct}/${progress.dailyDrill.total}`
+                : 'Daily drill still open'}
+            </div>
+          </div>
+          <div className="stat">
+            <div className="stat-title">🃏 Flashcards</div>
+            <div className="stat-value text-3xl">{known}</div>
+            <div className="stat-desc">of {cards.length} mastered</div>
+          </div>
+        </div>
+      </section>
+
+      <section className="card bg-base-200 border-primary/40 home-enter border" aria-label="Daily drill">
         <div className="card-body flex-row flex-wrap items-center gap-4 p-5">
           <span className="text-4xl" aria-hidden>⚡</span>
           <div className="min-w-52 flex-1">
             <h2 className="card-title">
               Daily Drill{' '}
-              {streak > 0 && <span className="badge badge-warning">🔥 {streak}-day streak</span>}
+              {streak > 0 && (
+                <span className="badge badge-warning streak-pulse">🔥 {streak}-day streak</span>
+              )}
             </h2>
             <p className="text-base-content/70 text-sm">
               {dailyDone
@@ -53,21 +89,22 @@ export function Home() {
                 : 'Five questions from Circuit Academy. Two minutes, every day, keeps the trade sharp.'}
             </p>
           </div>
-          <Link to="/circuit-academy?mode=daily" className="btn btn-primary">
+          <Link to="/circuit-academy?mode=daily" viewTransition className="btn btn-primary">
             {dailyDone ? 'Replay drill' : 'Start drill'}
           </Link>
         </div>
       </section>
 
       {recents.length > 0 && (
-        <section aria-label="Continue where you left off">
+        <section aria-label="Continue where you left off" className="home-enter">
           <h2 className="mb-3 text-lg font-bold">Continue where you left off</h2>
           <div className="scroll-strip flex gap-2 overflow-x-auto pb-1">
             {recents.map((r) => (
               <Link
                 key={r.path}
                 to={r.path}
-                className="card bg-base-200 hover:bg-base-300 min-w-52 shrink-0 transition-colors"
+                viewTransition
+                className="card bg-base-200 hover:bg-base-300 lift-card min-w-52 shrink-0"
               >
                 <div className="card-body p-4">
                   <span className="badge badge-sm badge-outline capitalize">{r.kind}</span>
@@ -85,11 +122,13 @@ export function Home() {
             {tier === 'Learn' ? '📚' : '🧰'} {tier}
           </h2>
           <div className="grid gap-3 sm:grid-cols-2">
-            {SECTIONS.filter((s) => s.tier === tier).map((s) => (
+            {SECTIONS.filter((s) => s.tier === tier).map((s, i) => (
               <Link
                 key={s.id}
                 to={`/${s.id}`}
-                className="card bg-base-200 border-base-300 hover:border-primary/60 border transition-colors"
+                viewTransition
+                className="card bg-base-200 border-base-300 lift-card home-enter border"
+                style={{ animationDelay: `${80 + i * 45}ms` }}
               >
                 <div className="card-body p-5">
                   <div className="flex items-center gap-3">
@@ -114,7 +153,7 @@ export function Home() {
       <footer className="space-y-2 pt-2">
         <Disclaimer />
         <p className="text-base-content/50 text-xs">
-          v0.3.2 · All nine sections live · Built in phases, one pull request per phase. Your
+          v0.4.0 · All nine sections live · Built in phases, one pull request per phase. Your
           data stays in your browser — export it anytime from Settings.
         </p>
       </footer>

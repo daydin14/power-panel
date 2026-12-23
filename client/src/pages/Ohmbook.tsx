@@ -1,8 +1,11 @@
 import { useEffect, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { marked } from 'marked';
+import { Breadcrumbs } from '../components/Breadcrumbs';
 import { Disclaimer } from '../components/Logo';
+import { TocRail } from '../components/TocRail';
 import { ARTICLES, articleById } from '../content/articles';
+import { annotateHeadings } from '../lib/toc';
 import { calculatorById } from '../content/calculators';
 import { termById } from '../content/glossary';
 import { useAppStore } from '../stores/appStore';
@@ -21,7 +24,7 @@ export function OhmbookList() {
           <Link
             key={a.id}
             to={`/ohmbook/${a.id}`}
-            className="card bg-base-200 border-base-300 hover:border-primary/60 border transition-colors"
+            className="card bg-base-200 border-base-300 lift-card border"
           >
             <div className="card-body p-5">
               <h2 className="card-title text-base leading-snug">{a.title}</h2>
@@ -59,10 +62,10 @@ export function ArticlePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [article?.id]);
 
-  const html = useMemo(
-    () => (article ? (marked.parse(article.body) as string) : ''),
-    [article],
-  );
+  const annotated = useMemo(() => {
+    if (!article) return { html: '', items: [] };
+    return annotateHeadings(marked.parse(article.body) as string);
+  }, [article]);
 
   if (!article) {
     return (
@@ -78,10 +81,15 @@ export function ArticlePage() {
   const others = ARTICLES.filter((a) => a.id !== article.id).slice(0, 3);
 
   return (
-    <article className="mx-auto max-w-3xl space-y-5">
-      <Link to="/ohmbook" className="btn btn-ghost btn-sm -ml-2">
-        ← Ohmbook
-      </Link>
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:items-start lg:gap-6">
+    <article className="mx-auto max-w-3xl space-y-5 lg:mx-0">
+      <Breadcrumbs
+        items={[
+          { label: 'Home', to: '/' },
+          { label: 'Ohmbook', to: '/ohmbook' },
+          { label: article.title },
+        ]}
+      />
       <header className="space-y-2">
         <h1 className="text-3xl font-black tracking-tight">{article.title}</h1>
         <p className="text-base-content/70 text-lg">{article.summary}</p>
@@ -95,7 +103,7 @@ export function ArticlePage() {
       </header>
 
       {/* Article bodies are our own reviewed content, rendered from markdown. */}
-      <div className="article-body" dangerouslySetInnerHTML={{ __html: html }} />
+      <div className="article-body" dangerouslySetInnerHTML={{ __html: annotated.html }} />
 
       {(article.relatedCalculators?.length || article.relatedTerms?.length) && (
         <section className="bg-base-200 rounded-2xl p-5">
@@ -136,5 +144,7 @@ export function ArticlePage() {
 
       <Disclaimer compact />
     </article>
+    <TocRail items={annotated.items} />
+    </div>
   );
 }

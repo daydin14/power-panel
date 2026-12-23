@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { marked } from 'marked';
+import { Breadcrumbs } from '../components/Breadcrumbs';
 import { Disclaimer } from '../components/Logo';
 import { LOTO_STEPS, METER_GUIDES, PPE_ARTICLE, TROUBLE_TREES } from '../content/grounded';
 import { PROCEDURES } from '../content/procedures';
@@ -135,9 +136,13 @@ export function GroundedPage() {
   if (tree) {
     return (
       <article className="mx-auto max-w-3xl space-y-5">
-        <button className="btn btn-ghost btn-sm -ml-2" onClick={() => setParams({})}>
-          ← Grounded
-        </button>
+        <Breadcrumbs
+          items={[
+            { label: 'Home', to: '/' },
+            { label: 'Grounded', to: '/grounded' },
+            { label: tree.title },
+          ]}
+        />
         <header className="space-y-2">
           <h1 className="text-3xl font-black tracking-tight">⏚ {tree.title}</h1>
           <p className="text-base-content/70 text-lg">{tree.summary}</p>
