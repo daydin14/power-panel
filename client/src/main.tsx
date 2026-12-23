@@ -4,7 +4,7 @@ import { HashRouter, Route, Routes } from 'react-router-dom';
 import { Shell } from './components/Shell';
 import { Home } from './pages/Home';
 import { CalculatorPage, LoadCalcList } from './pages/LoadCalc';
-import { NotFoundPage, PlaceholderPage, SettingsPage } from './pages/Misc';
+import { NotFoundPage, SettingsPage } from './pages/Misc';
 // Phase 2 pages carry the question bank + code tables; lazy-load them so
 // the home screen stays light. The PWA precaches the chunks for offline.
 const CircuitAcademyPage = lazy(() =>
@@ -12,6 +12,19 @@ const CircuitAcademyPage = lazy(() =>
 );
 const CodebookPage = lazy(() =>
   import('./pages/Codebook').then((m) => ({ default: m.CodebookPage })),
+);
+// Phase 3 pages carry diagrams/procedures/trees; lazy-load likewise.
+const JunctionPage = lazy(() =>
+  import('./pages/Junction').then((m) => ({ default: m.JunctionPage })),
+);
+const WireGuidePage = lazy(() =>
+  import('./pages/WireGuide').then((m) => ({ default: m.WireGuidePage })),
+);
+const GroundedPage = lazy(() =>
+  import('./pages/Grounded').then((m) => ({ default: m.GroundedPage })),
+);
+const ToolbeltPage = lazy(() =>
+  import('./pages/Toolbelt').then((m) => ({ default: m.ToolbeltPage })),
 );
 const lazyFallback = (
   <div className="flex justify-center py-16">
@@ -41,11 +54,10 @@ createRoot(document.getElementById('root')!).render(
           <Route path="load-calc/:id" element={<CalculatorPage />} />
           <Route path="circuit-academy" element={<Suspense fallback={lazyFallback}><CircuitAcademyPage /></Suspense>} />
           <Route path="codebook" element={<Suspense fallback={lazyFallback}><CodebookPage /></Suspense>} />
-          {/* Phase 3 sections — honest placeholders */}
-          <Route path="junction" element={<PlaceholderPage sectionId="junction" />} />
-          <Route path="wireguide" element={<PlaceholderPage sectionId="wireguide" />} />
-          <Route path="grounded" element={<PlaceholderPage sectionId="grounded" />} />
-          <Route path="toolbelt" element={<PlaceholderPage sectionId="toolbelt" />} />
+          <Route path="junction" element={<Suspense fallback={lazyFallback}><JunctionPage /></Suspense>} />
+          <Route path="wireguide" element={<Suspense fallback={lazyFallback}><WireGuidePage /></Suspense>} />
+          <Route path="grounded" element={<Suspense fallback={lazyFallback}><GroundedPage /></Suspense>} />
+          <Route path="toolbelt" element={<Suspense fallback={lazyFallback}><ToolbeltPage /></Suspense>} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
