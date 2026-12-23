@@ -103,7 +103,7 @@ function SwitchBlade({ x, y, up, label, onToggle }: {
       onClick={onToggle}
       onKeyDown={(e) => activateOnKey(e, onToggle)}
       tabIndex={0}
-      className="cursor-pointer outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="diagram-switch cursor-pointer"
       role="button"
       aria-label={`Toggle ${label}, currently ${up ? 'up' : 'down'}`}
     >
@@ -216,7 +216,7 @@ export function FourWayDiagram() {
           onClick={() => setMid(!mid)}
           onKeyDown={(e) => activateOnKey(e, () => setMid(!mid))}
           tabIndex={0}
-          className="cursor-pointer outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="diagram-switch cursor-pointer"
           role="button"
           aria-label={`Toggle 4-way switch, currently ${mid ? 'crossed' : 'straight'}`}
         >

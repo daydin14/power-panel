@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Disclaimer } from '../components/Logo';
 import { exportUserData, importUserData, type UserData } from '../lib/storage';
@@ -65,6 +65,15 @@ export function SettingsPage() {
     setPendingImport(null);
     setMessage({ ok: true, text: 'Import complete — your data is restored.' });
   };
+
+  useEffect(() => {
+    if (!pendingImport) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPendingImport(null);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [pendingImport]);
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">

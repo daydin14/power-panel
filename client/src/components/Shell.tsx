@@ -193,7 +193,7 @@ export function GlobalSearch({ autoFocus = false }: { autoFocus?: boolean }) {
         />
       </label>
       {open && (
-        <ul className="menu bg-base-200 rounded-box absolute right-0 left-0 z-50 mt-2 max-h-[70dvh] overflow-x-hidden overflow-y-auto overscroll-contain p-2 shadow-2xl">
+        <ul className="menu bg-base-200 rounded-box absolute right-0 left-0 z-50 mt-2 max-h-[70dvh] min-w-full overflow-x-hidden overflow-y-auto overscroll-contain p-2 shadow-2xl md:min-w-[22rem]">
           {results.length === 0 && (
             <li className="text-base-content/60 px-3 py-2 text-sm">
               No matches for “{query}” yet.
@@ -286,7 +286,7 @@ export function Shell() {
             </span>
           </Link>
           <div className="ml-auto flex items-center gap-2">
-            <div className="hidden w-56 md:block lg:w-72 xl:w-80">
+            <div className="hidden w-80 shrink-0 md:block lg:w-80 xl:w-96">
               <GlobalSearch />
             </div>
             <ThemeControls />
@@ -329,7 +329,7 @@ export function Shell() {
         <div ref={moreRef} className="relative mx-auto max-w-lg">
           {moreOpen && (
             <ul
-              className="menu bg-base-200 border-base-300 absolute right-2 bottom-full left-2 mb-2 rounded-2xl border p-2 shadow-2xl"
+              className="menu bg-base-200 border-base-300 absolute right-2 bottom-full mb-2 w-56 rounded-2xl border p-2 shadow-2xl"
               role="menu"
               aria-label="More sections"
             >
