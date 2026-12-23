@@ -6,13 +6,15 @@
  * v1 (Phase 1): settings + recents.
  * v2 (Phase 2): + progress (quiz attempts, flashcard mastery, streak,
  * daily drill, game bests). Migration is additive — v1 data survives.
+ * v3 (Phase 3): + toolbelt (checklist check state, panel schedules).
+ * Additive again — v1/v2 data survives.
  */
 
 export const STORAGE_KEY = 'power-panel:user-data';
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export interface RecentItem {
-  kind: 'article' | 'calculator' | 'term' | 'section';
+  kind: 'article' | 'calculator' | 'term' | 'section' | 'procedure' | 'diagram' | 'tree' | 'checklist';
   id: string;
   title: string;
   path: string;
@@ -49,6 +51,30 @@ export interface ProgressData {
   gameBests: Record<string, { score: number; total: number; at: number }>;
 }
 
+export interface PanelCircuit {
+  id: string;
+  /** Circuit number as written on the panel directory, e.g. "12" or "12A". */
+  number: string;
+  description: string;
+  breakerAmps: number | null;
+  loadWatts: number | null;
+  notes?: string;
+}
+
+export interface PanelSchedule {
+  id: string;
+  name: string;
+  createdAt: number;
+  updatedAt: number;
+  circuits: PanelCircuit[];
+}
+
+export interface ToolbeltData {
+  /** templateId -> itemId -> checked */
+  checklistState: Record<string, Record<string, boolean>>;
+  panelSchedules: PanelSchedule[];
+}
+
 export interface UserData {
   schemaVersion: number;
   settings: {
@@ -60,6 +86,7 @@ export interface UserData {
   };
   recents: RecentItem[];
   progress: ProgressData;
+  toolbelt: ToolbeltData;
 }
 
 export const DEFAULT_PROGRESS: ProgressData = {
@@ -68,6 +95,11 @@ export const DEFAULT_PROGRESS: ProgressData = {
   streak: { current: 0, longest: 0, lastActiveDate: null },
   dailyDrill: { date: null, correct: 0, total: 0 },
   gameBests: {},
+};
+
+export const DEFAULT_TOOLBELT: ToolbeltData = {
+  checklistState: {},
+  panelSchedules: [],
 };
 
 export const DEFAULT_USER_DATA: UserData = {
@@ -79,6 +111,7 @@ export const DEFAULT_USER_DATA: UserData = {
   },
   recents: [],
   progress: structuredClone(DEFAULT_PROGRESS),
+  toolbelt: structuredClone(DEFAULT_TOOLBELT),
 };
 
 function migrateProgress(raw: unknown): ProgressData {
@@ -97,6 +130,44 @@ function migrateProgress(raw: unknown): ProgressData {
   };
 }
 
+function migrateToolbelt(raw: unknown): ToolbeltData {
+  if (!raw || typeof raw !== 'object') return structuredClone(DEFAULT_TOOLBELT);
+  const t = raw as Partial<ToolbeltData>;
+  const checklistState: ToolbeltData['checklistState'] = {};
+  if (t.checklistState && typeof t.checklistState === 'object') {
+    for (const [templateId, items] of Object.entries(t.checklistState)) {
+      if (items && typeof items === 'object') {
+        checklistState[templateId] = Object.fromEntries(
+          Object.entries(items).filter(([, v]) => typeof v === 'boolean'),
+        );
+      }
+    }
+  }
+  const panelSchedules = Array.isArray(t.panelSchedules)
+    ? t.panelSchedules
+        .filter((s): s is PanelSchedule => !!s && typeof s === 'object' && typeof s.id === 'string')
+        .map((s) => ({
+          id: s.id,
+          name: typeof s.name === 'string' ? s.name : 'Panel schedule',
+          createdAt: typeof s.createdAt === 'number' ? s.createdAt : Date.now(),
+          updatedAt: typeof s.updatedAt === 'number' ? s.updatedAt : Date.now(),
+          circuits: Array.isArray(s.circuits)
+            ? s.circuits
+                .filter((c) => !!c && typeof c === 'object' && typeof c.id === 'string')
+                .map((c) => ({
+                  id: c.id,
+                  number: typeof c.number === 'string' ? c.number : '',
+                  description: typeof c.description === 'string' ? c.description : '',
+                  breakerAmps: typeof c.breakerAmps === 'number' ? c.breakerAmps : null,
+                  loadWatts: typeof c.loadWatts === 'number' ? c.loadWatts : null,
+                  notes: typeof c.notes === 'string' ? c.notes : undefined,
+                }))
+            : [],
+        }))
+    : [];
+  return { checklistState, panelSchedules };
+}
+
 function migrate(raw: unknown): UserData {
   if (!raw || typeof raw !== 'object') return structuredClone(DEFAULT_USER_DATA);
   const data = raw as Partial<UserData> & { schemaVersion?: number };
@@ -107,6 +178,7 @@ function migrate(raw: unknown): UserData {
     settings: { ...DEFAULT_USER_DATA.settings, ...(data.settings ?? {}) },
     recents: Array.isArray(data.recents) ? data.recents.slice(0, 20) : [],
     progress: migrateProgress(data.progress),
+    toolbelt: migrateToolbelt(data.toolbelt),
   };
 }
 
