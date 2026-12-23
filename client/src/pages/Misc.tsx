@@ -117,9 +117,10 @@ export function SettingsPage() {
         <h2 className="font-bold">Your data</h2>
         <p className="text-base-content/70 text-sm">
           Theme, recent items, quiz progress, flashcard mastery, streaks,
-          checklist checks, LOTO steps, and panel schedules live only in this
-          browser. Export a backup, or import one on a new device. Import asks
-          before it replaces what is already saved.
+          bookmarks, saved calculations, checklist checks, LOTO steps, and
+          panel schedules live only in this browser. Export a backup, or
+          import one on a new device. Import asks before it replaces what is
+          already saved.
         </p>
         <div className="flex flex-wrap gap-2">
           <button className="btn btn-primary btn-sm" onClick={doExport}>
@@ -201,8 +202,11 @@ export function SettingsPage() {
         <p className="text-base-content/70 text-sm">
           Dave&apos;s Power Panel v0.5.0 (Phase 1: Ohmbook, Load Calc, Spark
           Notes; Phase 2: Circuit Academy, Codebook; Phase 3: Junction,
-          WireGuide, Grounded, Toolbelt). Static site, no backend, no accounts, no tracking — install
-          it from your browser menu and it works offline.
+          WireGuide, Grounded, Toolbelt). Static site, no backend, no accounts.
+          On the hosted site, anonymous page-view analytics run through Google
+          Tag Manager and Google Analytics. Study progress, bookmarks,
+          calculators, and checklists stay strictly local in this browser.
+          Install it from your browser menu and it works offline.
         </p>
         <Disclaimer compact />
       </section>
