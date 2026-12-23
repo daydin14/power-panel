@@ -42,8 +42,14 @@ one pull request per phase.
   wheel, voltage drop, conduit fill, box fill, wire & breaker sizing —
   all with worked solutions), **Spark Notes** (100+ glossary terms).
   JSON export/import of user data in Settings.
-- **Phase 2 — planned:** Circuit Academy (quizzes/flashcards), Codebook
-  (NEC tables & summaries).
+- **Phase 2 (v0.2.0) — built:** **Circuit Academy** (160+ question bank
+  across 10 topics with explanations, topic/timed drills, flashcards with
+  mastery tracking, tape-measure / wire-color / gauge↔breaker games,
+  daily drill, streaks, progress dashboard) and **Codebook** (12 NEC-2023
+  quick tables: ampacity, color codes for 120/240 + 208Y/120 + 480Y/277,
+  burial depths, support distances, GFCI/AFCI by room, working clearances,
+  receptacle spacing, standard breaker sizes, box-fill allowances).
+  User-data schema migrated v1 → v2 (progress added, nothing lost).
 - **Phase 3 — planned:** Junction (diagrams), WireGuide (procedures),
   Grounded (troubleshooting/safety), Toolbelt (checklists).
 - **Later:** AI assistant (bring-your-own-key first), text-to-speech
