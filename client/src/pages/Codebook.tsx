@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Disclaimer } from '../components/Logo';
 import { CODEBOOK_TABLES } from '../content/codebook';
@@ -35,10 +35,25 @@ function Cell({ value }: { value: string | number }) {
   return <>{text}</>;
 }
 
-function TableCard({ table, defaultOpen }: { table: CodeTable; defaultOpen: boolean }) {
+function TableCard({
+  table,
+  defaultOpen,
+  forceOpen = false,
+}: {
+  table: CodeTable;
+  defaultOpen: boolean;
+  forceOpen?: boolean;
+}) {
   const [open, setOpen] = useState(defaultOpen);
+  // Deep-link target: expand even if the card was already mounted closed.
+  useEffect(() => {
+    if (forceOpen) setOpen(true);
+  }, [forceOpen]);
   return (
-    <section className="card bg-base-200 border-base-300 border" id={table.id}>
+    <section
+      className="card bg-base-200 border-base-300 scroll-mt-36 border"
+      id={table.id}
+    >
       <div className="card-body space-y-3 p-5">
         <button
           className="flex w-full flex-wrap items-center gap-2 text-left"
@@ -103,6 +118,19 @@ export function CodebookPage() {
   const focusId = params.get('table');
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
+  // Deep link (?table=<id>, e.g. from global search): clear any active
+  // search/filter that would hide the target, expand it, scroll to it.
+  useEffect(() => {
+    if (!focusId) return;
+    setQuery('');
+    setCategory('all');
+    const t = setTimeout(() => {
+      document
+        .getElementById(focusId)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+    return () => clearTimeout(t);
+  }, [focusId]);
   const categories = useMemo(
     () => [...new Set(CODEBOOK_TABLES.map((t) => t.category ?? 'General'))].sort(),
     [],
@@ -156,7 +184,12 @@ export function CodebookPage() {
         </p>
       ) : (
         visible.map((t) => (
-          <TableCard key={t.id} table={t} defaultOpen={focusId === t.id || visible.length <= 3} />
+          <TableCard
+            key={t.id}
+            table={t}
+            defaultOpen={focusId === t.id || visible.length <= 3}
+            forceOpen={focusId === t.id}
+          />
         ))
       )}
 
