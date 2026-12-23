@@ -100,11 +100,9 @@ export function Home() {
                       <h3 className="card-title text-lg">{s.name}</h3>
                       <p className="text-base-content/70 text-sm">{s.tagline}</p>
                     </div>
-                    {s.phase > 2 && (
-                      <span className="badge badge-warning badge-sm ml-auto shrink-0">
-                        Phase {s.phase}
-                      </span>
-                    )}
+                    <span className="badge badge-ghost badge-sm ml-auto shrink-0">
+                      Phase {s.phase}
+                    </span>
                   </div>
                 </div>
               </Link>
@@ -116,7 +114,7 @@ export function Home() {
       <footer className="space-y-2 pt-2">
         <Disclaimer />
         <p className="text-base-content/50 text-xs">
-          Phase 2 · v0.2.0 · Built in phases, one pull request per phase. Your
+          Phase 3 · v0.3.0 · All nine sections live · Built in phases, one pull request per phase. Your
           data stays in your browser — export it anytime from Settings.
         </p>
       </footer>

@@ -50,8 +50,16 @@ one pull request per phase.
   burial depths, support distances, GFCI/AFCI by room, working clearances,
   receptacle spacing, standard breaker sizes, box-fill allowances).
   User-data schema migrated v1 → v2 (progress added, nothing lost).
-- **Phase 3 — planned:** Junction (diagrams), WireGuide (procedures),
-  Grounded (troubleshooting/safety), Toolbelt (checklists).
+- **Phase 3 (v0.3.0) — built:** **Junction** (7 interactive SVG wiring
+  diagrams — single-pole, 3-way, 4-way, GFCI line/load, receptacle
+  pigtail vs feed-through, subpanel feeder, ceiling fan/light — plus a
+  blueprint symbol decoder and scenario walkthroughs), **WireGuide**
+  (11 step-by-step procedures, safety rendered first), **Grounded**
+  (6 troubleshooting decision trees, meter guides, interactive LOTO
+  checklist, PPE/arc-flash basics), **Toolbelt** (checklist templates
+  with persisted check state + print/CSV/JSON export, panel schedule
+  builder, loadouts by job type). All nine sections live. User-data
+  schema migrated v2 → v3 (toolbelt added, nothing lost).
 - **Later:** AI assistant (bring-your-own-key first), text-to-speech
   read-aloud, accounts/sync only if wanted.
 

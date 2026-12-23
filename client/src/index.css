@@ -145,3 +145,29 @@ body {
   border-radius: 0 0.5rem 0.5rem 0;
 }
 .article-body strong { font-weight: 700; }
+
+/* Energized conductor in Junction diagrams: marching dashes = current flow. */
+.wire-energized {
+  stroke-dasharray: 10 7;
+  animation: wire-flow 0.7s linear infinite;
+}
+@keyframes wire-flow {
+  to { stroke-dashoffset: -17; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wire-energized { animation: none; }
+}
+
+/* Print: Toolbelt checklists / panel schedules print clean. */
+@media print {
+  header, nav, .no-print { display: none !important; }
+  main { padding: 0 !important; max-width: none !important; }
+  body { background: #fff !important; }
+  .print-sheet {
+    color: #000 !important;
+    background: #fff !important;
+    border: 1px solid #999 !important;
+    box-shadow: none !important;
+  }
+  .print-sheet * { color: #000 !important; }
+}

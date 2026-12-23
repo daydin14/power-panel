@@ -1,8 +1,24 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import Fuse from 'fuse.js';
 import { GLOSSARY, GLOSSARY_CATEGORIES, termById } from '../content/glossary';
-import { searchGlossary } from '../lib/search';
 import { useAppStore } from '../stores/appStore';
+
+const glossaryFuse = new Fuse(GLOSSARY, {
+  keys: [
+    { name: 'term', weight: 3 },
+    { name: 'aka', weight: 2 },
+    { name: 'definition', weight: 1 },
+  ],
+  threshold: 0.35,
+  ignoreLocation: true,
+});
+
+function searchGlossary(query: string) {
+  const q = query.trim();
+  if (!q) return GLOSSARY;
+  return glossaryFuse.search(q).map((r) => r.item);
+}
 
 export function SparkNotesList() {
   const [query, setQuery] = useState('');

@@ -4,10 +4,17 @@ import {
   loadUserData,
   saveUserData,
   type MasteryState,
+  type PanelSchedule,
   type QuizAttempt,
   type RecentItem,
   type UserData,
 } from '../lib/storage';
+import {
+  deleteSchedule,
+  resetChecklist,
+  toggleChecklistItem,
+  upsertSchedule,
+} from '../lib/toolbelt';
 
 export interface ThemeOption {
   name: string;
@@ -43,6 +50,10 @@ interface AppState {
   setFlashcardMastery: (cardId: string, state: MasteryState) => void;
   completeDailyDrill: (correct: number, total: number) => void;
   recordGameScore: (gameId: string, score: number, total: number) => void;
+  toggleChecklistItem: (templateId: string, itemId: string) => void;
+  resetChecklist: (templateId: string) => void;
+  savePanelSchedule: (schedule: PanelSchedule) => void;
+  deletePanelSchedule: (scheduleId: string) => void;
 }
 
 function applyTheme(name: string) {
@@ -120,6 +131,34 @@ export const useAppStore = create<AppState>((set, get) => {
         data.progress.gameBests[gameId] = { score, total, at: Date.now() };
       }
       data.progress.streak = touchStreak(data.progress.streak);
+      saveUserData(data);
+      set({ data });
+    },
+
+    toggleChecklistItem: (templateId, itemId) => {
+      const data = structuredClone(get().data);
+      data.toolbelt = toggleChecklistItem(data.toolbelt, templateId, itemId);
+      saveUserData(data);
+      set({ data });
+    },
+
+    resetChecklist: (templateId) => {
+      const data = structuredClone(get().data);
+      data.toolbelt = resetChecklist(data.toolbelt, templateId);
+      saveUserData(data);
+      set({ data });
+    },
+
+    savePanelSchedule: (schedule) => {
+      const data = structuredClone(get().data);
+      data.toolbelt = upsertSchedule(data.toolbelt, schedule);
+      saveUserData(data);
+      set({ data });
+    },
+
+    deletePanelSchedule: (scheduleId) => {
+      const data = structuredClone(get().data);
+      data.toolbelt = deleteSchedule(data.toolbelt, scheduleId);
       saveUserData(data);
       set({ data });
     },
