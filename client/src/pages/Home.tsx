@@ -101,7 +101,7 @@ export function Home() {
                       <p className="text-base-content/70 text-sm">{s.tagline}</p>
                     </div>
                     <span className="badge badge-ghost badge-sm ml-auto shrink-0">
-                      Phase {s.phase}
+                      {s.countLabel}
                     </span>
                   </div>
                 </div>
@@ -114,7 +114,7 @@ export function Home() {
       <footer className="space-y-2 pt-2">
         <Disclaimer />
         <p className="text-base-content/50 text-xs">
-          Phase 3 · v0.3.0 · All nine sections live · Built in phases, one pull request per phase. Your
+          v0.3.1 · All nine sections live · Built in phases, one pull request per phase. Your
           data stays in your browser — export it anytime from Settings.
         </p>
       </footer>
