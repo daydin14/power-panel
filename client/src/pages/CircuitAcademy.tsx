@@ -386,10 +386,12 @@ function QuizRunner({ daily }: { daily: boolean }) {
                 onClick={() => setChosen(i)}
                 className={`btn h-auto justify-start whitespace-normal py-3 text-left ${
                   revealed && isAnswer
-                    ? 'btn-success'
+                    ? 'btn-success ring-success ring-2 ring-offset-2 ring-offset-base-200 disabled:opacity-100'
                     : revealed && isChosen
-                      ? 'btn-error'
-                      : 'btn-outline'
+                      ? 'btn-error ring-error ring-2 ring-offset-2 ring-offset-base-200 disabled:opacity-100'
+                      : revealed
+                        ? 'btn-outline disabled:opacity-75'
+                        : 'btn-outline'
                 }`}
               >
                 <span className="font-black">{'ABCD'[i]}.</span> {choice}
@@ -583,29 +585,35 @@ function Flashcards() {
 // -------------------------------------------------------------------- games
 
 function TapeVisual({ sixteenths }: { sixteenths: number }) {
+  // Every 1/16" tick is drawn and countable: 1/2 longest, then 1/4, 1/8,
+  // 1/16 shortest — same hierarchy as a real tape.
   const marks = Array.from({ length: 17 }, (_, i) => i);
+  const labels: Record<number, string> = { 0: '0', 4: '1/4', 8: '1/2', 12: '3/4', 16: '1″' };
   return (
     <div className="bg-warning/20 border-warning/50 rounded-xl border p-4" aria-label={`Tape measure with mark at ${fractionLabel(sixteenths)} inch`}>
-      <svg viewBox="0 0 340 70" className="w-full" role="img">
-        <rect x="10" y="18" width="320" height="34" rx="4" fill="#f5c542" opacity="0.35" />
+      <svg viewBox="0 0 340 92" className="w-full" role="img">
+        <rect x="10" y="22" width="320" height="46" rx="4" fill="#f5c542" opacity="0.35" />
         {marks.map((i) => {
           const x = 10 + i * 20;
-          const len = i % 8 === 0 ? 30 : i % 4 === 0 ? 24 : i % 2 === 0 ? 18 : 12;
+          const len = i % 8 === 0 ? 42 : i % 4 === 0 ? 34 : i % 2 === 0 ? 25 : 16;
           const active = i === sixteenths;
           return (
             <g key={i}>
               <line
                 x1={x}
-                y1={18}
+                y1={22}
                 x2={x}
-                y2={18 + len}
+                y2={22 + len}
                 stroke={active ? '#e11d48' : 'currentColor'}
-                strokeWidth={active ? 4 : 1.6}
+                strokeWidth={active ? 5 : i % 4 === 0 ? 2.4 : 1.8}
               />
-              {i === 0 && <text x={x} y={66} fontSize="11" fill="currentColor">0</text>}
-              {i === 16 && <text x={x - 6} y={66} fontSize="11" fill="currentColor">1″</text>}
+              {labels[i] && (
+                <text x={x} y={86} fontSize="12" fontWeight="600" textAnchor="middle" fill="currentColor">
+                  {labels[i]}
+                </text>
+              )}
               {active && (
-                <text x={x - 5} y={12} fontSize="13" fill="#e11d48">▼</text>
+                <text x={x} y={15} fontSize="14" textAnchor="middle" fill="#e11d48">▼</text>
               )}
             </g>
           );
@@ -722,13 +730,19 @@ function Games() {
               }}
               className={`btn h-auto justify-start whitespace-normal py-3 text-left ${
                 revealed && i === q.answerIndex
-                  ? 'btn-success'
+                  ? 'btn-success ring-success ring-2 ring-offset-2 ring-offset-base-200 disabled:opacity-100'
                   : revealed && i === chosen
-                    ? 'btn-error'
-                    : 'btn-outline'
+                    ? 'btn-error ring-error ring-2 ring-offset-2 ring-offset-base-200 disabled:opacity-100'
+                    : revealed
+                      ? 'btn-outline disabled:opacity-75'
+                      : 'btn-outline'
               }`}
             >
               {choice}
+              {revealed && i === q.answerIndex && <span className="ml-auto font-black">✓</span>}
+              {revealed && i === chosen && i !== q.answerIndex && (
+                <span className="ml-auto font-black">✗</span>
+              )}
             </button>
           ))}
         </div>
