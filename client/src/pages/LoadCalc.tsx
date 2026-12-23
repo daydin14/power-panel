@@ -1,8 +1,17 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { CalcToolbar } from '../components/CalcToolbar';
 import { Disclaimer } from '../components/Logo';
 import { CALCULATORS, calculatorById } from '../content/calculators';
+import {
+  DwellingCalc,
+  MotorCalc,
+  OffsetBendCalc,
+  ParallelCalc,
+  TransformerCalc,
+} from './AdvancedCalcs';
+import { sharedOr, useSharedInputs } from '../lib/useSharedInputs';
 import {
   COMMON_BOXES,
   CONDUCTORS,
@@ -146,10 +155,11 @@ const num = (s: string) => (s.trim() === '' ? undefined : Number(s));
 /* ---------------- individual calculators ---------------- */
 
 function OhmsCalc() {
-  const [v, setV] = useState('120');
-  const [i, setI] = useState('');
-  const [r, setR] = useState('');
-  const [p, setP] = useState('1500');
+  const shared = useSharedInputs();
+  const [v, setV] = useState(sharedOr(shared, 'v', '120'));
+  const [i, setI] = useState(sharedOr(shared, 'i', ''));
+  const [r, setR] = useState(sharedOr(shared, 'r', ''));
+  const [p, setP] = useState(sharedOr(shared, 'p', '1500'));
   const { result, error } = useCalc(
     () => ohmsLaw({ volts: num(v), amps: num(i), ohms: num(r), watts: num(p) }),
     [v, i, r, p],
@@ -176,17 +186,19 @@ function OhmsCalc() {
           `${x.volts.toFixed(2)} V · ${x.amps.toFixed(2)} A · ${x.ohms.toFixed(2)} Ω · ${x.watts.toFixed(1)} W`
         }
       />
+      <CalcToolbar calculatorId="ohms-law" inputs={{ v, i, r, p }} summary={result ? `${result.value.volts.toFixed(1)} V` : ''} />
     </div>
   );
 }
 
 function VoltageDropCalc() {
-  const [material, setMaterial] = useState<Material>('copper');
-  const [sizeId, setSizeId] = useState('12');
-  const [length, setLength] = useState('100');
-  const [amps, setAmps] = useState('20');
-  const [volts, setVolts] = useState('120');
-  const [phase, setPhase] = useState<'1' | '3'>('1');
+  const shared = useSharedInputs();
+  const [material, setMaterial] = useState<Material>(sharedOr(shared, 'material', 'copper') as Material);
+  const [sizeId, setSizeId] = useState(sharedOr(shared, 'sizeId', '12'));
+  const [length, setLength] = useState(sharedOr(shared, 'length', '100'));
+  const [amps, setAmps] = useState(sharedOr(shared, 'amps', '20'));
+  const [volts, setVolts] = useState(sharedOr(shared, 'volts', '120'));
+  const [phase, setPhase] = useState<'1' | '3'>(sharedOr(shared, 'phase', '1') as '1' | '3');
   const { result, error } = useCalc(() => {
     if (!num(length) || !num(amps) || !num(volts)) return null;
     return voltageDrop({
@@ -239,16 +251,32 @@ function VoltageDropCalc() {
           </span>
         )}
       />
+      <CalcToolbar
+        calculatorId="voltage-drop"
+        inputs={{ material, sizeId, length, amps, volts, phase }}
+        summary={result ? `${result.value.dropPercent.toFixed(2)}% drop` : ''}
+      />
     </div>
   );
 }
 
 interface ConductorRow { sizeId: string; count: string }
 
+function parseRows(raw: string | undefined, fallback: ConductorRow[]): ConductorRow[] {
+  if (!raw) return fallback;
+  try {
+    const parsed = JSON.parse(raw) as ConductorRow[];
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 function ConduitFillCalc() {
-  const [type, setType] = useState<ConduitType>('EMT');
-  const [size, setSize] = useState('1/2"');
-  const [rows, setRows] = useState<ConductorRow[]>([{ sizeId: '12', count: '9' }]);
+  const shared = useSharedInputs();
+  const [type, setType] = useState<ConduitType>(sharedOr(shared, 'type', 'EMT') as ConduitType);
+  const [size, setSize] = useState(sharedOr(shared, 'size', '1/2"'));
+  const [rows, setRows] = useState<ConductorRow[]>(parseRows(shared.rows, [{ sizeId: '12', count: '9' }]));
   const { result, error } = useCalc(
     () =>
       conduitFill({
@@ -318,19 +346,25 @@ function ConduitFillCalc() {
           </span>
         )}
       />
+      <CalcToolbar
+        calculatorId="conduit-fill"
+        inputs={{ type, size, rows: JSON.stringify(rows) }}
+        summary={result ? `${result.value.fillPercent.toFixed(1)}% fill` : ''}
+      />
     </div>
   );
 }
 
 function BoxFillCalc() {
-  const [rows, setRows] = useState<ConductorRow[]>([{ sizeId: '12', count: '4' }]);
-  const [grounds, setGrounds] = useState('2');
-  const [groundSizeId, setGroundSizeId] = useState('12');
-  const [devices, setDevices] = useState('1');
-  const [deviceSizeId, setDeviceSizeId] = useState('12');
-  const [clamps, setClamps] = useState(true);
-  const [supports, setSupports] = useState('0');
-  const [boxVolume, setBoxVolume] = useState('14');
+  const shared = useSharedInputs();
+  const [rows, setRows] = useState<ConductorRow[]>(parseRows(shared.rows, [{ sizeId: '12', count: '4' }]));
+  const [grounds, setGrounds] = useState(sharedOr(shared, 'grounds', '2'));
+  const [groundSizeId, setGroundSizeId] = useState(sharedOr(shared, 'groundSizeId', '12'));
+  const [devices, setDevices] = useState(sharedOr(shared, 'devices', '1'));
+  const [deviceSizeId, setDeviceSizeId] = useState(sharedOr(shared, 'deviceSizeId', '12'));
+  const [clamps, setClamps] = useState(sharedOr(shared, 'clamps', '1') !== '0');
+  const [supports, setSupports] = useState(sharedOr(shared, 'supports', '0'));
+  const [boxVolume, setBoxVolume] = useState(sharedOr(shared, 'boxVolume', '14'));
   const conductors = rows.map((r) => ({ sizeId: r.sizeId, count: num(r.count) ?? 0 }));
   const largestId = largestBoxFillSizeId(conductors);
   const { result, error } = useCalc(
@@ -440,15 +474,25 @@ function BoxFillCalc() {
           </span>
         )}
       />
+      <CalcToolbar
+        calculatorId="box-fill"
+        inputs={{
+          rows: JSON.stringify(rows),
+          grounds, groundSizeId, devices, deviceSizeId, supports, boxVolume,
+          clamps: clamps ? '1' : '0',
+        }}
+        summary={result ? `${result.value.requiredVolume.toFixed(2)} in³` : ''}
+      />
     </div>
   );
 }
 
 function WireSizingCalc() {
-  const [amps, setAmps] = useState('40');
-  const [continuous, setContinuous] = useState(true);
-  const [material, setMaterial] = useState<Material>('copper');
-  const [temp, setTemp] = useState<'60' | '75'>('75');
+  const shared = useSharedInputs();
+  const [amps, setAmps] = useState(sharedOr(shared, 'amps', '40'));
+  const [continuous, setContinuous] = useState(sharedOr(shared, 'continuous', '1') !== '0');
+  const [material, setMaterial] = useState<Material>(sharedOr(shared, 'material', 'copper') as Material);
+  const [temp, setTemp] = useState<'60' | '75'>(sharedOr(shared, 'temp', '75') as '60' | '75');
   const { result, error } = useCalc(() => {
     if (!num(amps)) return null;
     return wireSizing({
@@ -500,6 +544,11 @@ function WireSizingCalc() {
           </span>
         )}
       />
+      <CalcToolbar
+        calculatorId="wire-sizing"
+        inputs={{ amps, continuous: continuous ? '1' : '0', material, temp }}
+        summary={result ? `${result.value.sizeLabel} / ${result.value.breakerAmps} A` : ''}
+      />
     </div>
   );
 }
@@ -510,6 +559,11 @@ const CALC_COMPONENTS: Record<string, () => ReactNode> = {
   'conduit-fill': ConduitFillCalc,
   'box-fill': BoxFillCalc,
   'wire-sizing': WireSizingCalc,
+  'motor-fla': MotorCalc,
+  transformer: TransformerCalc,
+  'dwelling-load': DwellingCalc,
+  'conduit-offset': OffsetBendCalc,
+  'parallel-conductors': ParallelCalc,
 };
 
 /* ---------------- list + page ---------------- */
@@ -552,6 +606,7 @@ export function LoadCalcList() {
 
 export function CalculatorPage() {
   const { id } = useParams();
+  const [params] = useSearchParams();
   const meta = id ? calculatorById(id) : undefined;
   const addRecent = useAppStore((s) => s.addRecent);
 
@@ -600,7 +655,7 @@ export function CalculatorPage() {
           </div>
         )}
       </header>
-      <Component />
+      <Component key={params.toString()} />
       <Disclaimer compact />
     </div>
   );

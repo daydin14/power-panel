@@ -3,7 +3,10 @@ import { dateKey, touchStreak } from '../lib/dates';
 import {
   loadUserData,
   saveUserData,
+  type Bookmark,
+  type CalcHistoryEntry,
   type MasteryState,
+  type MockExamResult,
   type PanelSchedule,
   type QuizAttempt,
   type RecentItem,
@@ -56,6 +59,10 @@ interface AppState {
   deletePanelSchedule: (scheduleId: string) => void;
   toggleLotoStep: (stepId: string) => void;
   resetLoto: () => void;
+  toggleBookmark: (bookmark: Omit<Bookmark, 'at'>) => void;
+  saveCalcHistory: (entry: Omit<CalcHistoryEntry, 'id' | 'at'>) => void;
+  deleteCalcHistory: (id: string) => void;
+  recordMockExam: (result: MockExamResult) => void;
 }
 
 function applyTheme(name: string) {
@@ -175,6 +182,51 @@ export const useAppStore = create<AppState>((set, get) => {
     resetLoto: () => {
       const data = structuredClone(get().data);
       data.lotoDone = {};
+      saveUserData(data);
+      set({ data });
+    },
+
+    toggleBookmark: (bookmark) => {
+      const data = structuredClone(get().data);
+      const exists = data.bookmarks.some((b) => b.kind === bookmark.kind && b.id === bookmark.id);
+      data.bookmarks = exists
+        ? data.bookmarks.filter((b) => !(b.kind === bookmark.kind && b.id === bookmark.id))
+        : [{ ...bookmark, at: Date.now() }, ...data.bookmarks].slice(0, 100);
+      saveUserData(data);
+      set({ data });
+    },
+
+    saveCalcHistory: (entry) => {
+      const data = structuredClone(get().data);
+      data.calcHistory = [
+        { ...entry, id: `calc-${Date.now().toString(36)}`, at: Date.now() },
+        ...data.calcHistory,
+      ].slice(0, 40);
+      saveUserData(data);
+      set({ data });
+    },
+
+    deleteCalcHistory: (id) => {
+      const data = structuredClone(get().data);
+      data.calcHistory = data.calcHistory.filter((e) => e.id !== id);
+      saveUserData(data);
+      set({ data });
+    },
+
+    recordMockExam: (result) => {
+      const data = structuredClone(get().data);
+      data.progress.mockExams = [result, ...data.progress.mockExams].slice(0, 50);
+      data.progress.quizAttempts = [
+        {
+          at: result.at,
+          mode: 'mock' as const,
+          correct: result.correct,
+          total: result.total,
+          byTopic: result.byTopic,
+        },
+        ...data.progress.quizAttempts,
+      ].slice(0, 100);
+      data.progress.streak = touchStreak(data.progress.streak);
       saveUserData(data);
       set({ data });
     },

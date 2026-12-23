@@ -32,7 +32,7 @@ describe('user data export/import', () => {
     expect(restored.recents).toEqual([]);
   });
 
-  it('migrates v1 data (Phase 1) to v4 without losing settings/recents', () => {
+  it('migrates v1 data (Phase 1) to v5 without losing settings/recents', () => {
     const v1 = {
       app: 'daves-power-panel',
       data: {
@@ -42,7 +42,7 @@ describe('user data export/import', () => {
       },
     };
     const restored = importUserData(JSON.stringify(v1));
-    expect(restored.schemaVersion).toBe(4);
+    expect(restored.schemaVersion).toBe(5);
     expect(restored.settings.theme).toBe('synthwave');
     expect(restored.recents).toHaveLength(1);
     expect(restored.progress.quizAttempts).toEqual([]);
@@ -82,7 +82,7 @@ describe('schema v3 migration (Phase 3)', () => {
       },
     };
     const restored = importUserData(JSON.stringify(v2));
-    expect(restored.schemaVersion).toBe(4);
+    expect(restored.schemaVersion).toBe(5);
     expect(restored.settings.theme).toBe('dracula');
     expect(restored.progress.streak.current).toBe(4);
     expect(restored.progress.flashcardMastery['fc-1']).toBe('known');
@@ -147,7 +147,7 @@ describe('schema v4 migration (LOTO persistence)', () => {
       },
     };
     const restored = importUserData(JSON.stringify(v3));
-    expect(restored.schemaVersion).toBe(4);
+    expect(restored.schemaVersion).toBe(5);
     expect(restored.settings.theme).toBe('forest');
     expect(restored.toolbelt.checklistState['rough-in-inspection']['nail-plates']).toBe(true);
     expect(restored.lotoDone).toEqual({});
@@ -167,5 +167,57 @@ describe('schema v4 migration (LOTO persistence)', () => {
       }),
     );
     expect(junk.lotoDone).toEqual({ ok: true });
+  });
+});
+
+describe('schema v5 migration (bookmarks, calc history, mock exams)', () => {
+  it('migrates v4 data, preserving LOTO, adding empty feature lists', () => {
+    const v4 = {
+      app: 'daves-power-panel',
+      data: {
+        schemaVersion: 4,
+        settings: { theme: 'retro', lastDarkTheme: 'panel-dark', lastLightTheme: 'retro' },
+        recents: [],
+        progress: {
+          quizAttempts: [],
+          flashcardMastery: {},
+          streak: { current: 1, longest: 1, lastActiveDate: '2026-12-23' },
+          dailyDrill: { date: null, correct: 0, total: 0 },
+          gameBests: {},
+        },
+        toolbelt: { checklistState: {}, panelSchedules: [] },
+        lotoDone: { 'identify-sources': true },
+      },
+    };
+    const restored = importUserData(JSON.stringify(v4));
+    expect(restored.schemaVersion).toBe(5);
+    expect(restored.lotoDone['identify-sources']).toBe(true);
+    expect(restored.bookmarks).toEqual([]);
+    expect(restored.calcHistory).toEqual([]);
+    expect(restored.progress.mockExams).toEqual([]);
+  });
+
+  it('round-trips bookmarks, calc history, and mock exam scores', () => {
+    const data = structuredClone(DEFAULT_USER_DATA);
+    data.bookmarks = [
+      { kind: 'article', id: 'ohms-law-and-power', title: "Ohm's Law", path: '/ohmbook/ohms-law-and-power', at: 1 },
+    ];
+    data.calcHistory = [
+      {
+        id: 'calc-1',
+        calculatorId: 'voltage-drop',
+        label: 'Kitchen run',
+        inputs: { length: '80', amps: '16' },
+        summary: '3.2% drop',
+        at: 2,
+      },
+    ];
+    data.progress.mockExams = [
+      { at: 3, correct: 20, total: 25, pct: 80, passed: true, durationSec: 900, byTopic: {} },
+    ];
+    const restored = importUserData(exportUserData(data));
+    expect(restored.bookmarks[0].id).toBe('ohms-law-and-power');
+    expect(restored.calcHistory[0].label).toBe('Kitchen run');
+    expect(restored.progress.mockExams[0].passed).toBe(true);
   });
 });

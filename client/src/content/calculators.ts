@@ -31,6 +31,36 @@ export const CALCULATORS: CalculatorMeta[] = [
     summary: 'Load amps → conductor size and breaker, with continuous-load 125% rule.',
     necRefs: ['NEC Table 310.16', 'NEC 210.20(A)', 'NEC 240.4(D)', 'NEC 240.6(A)'],
   },
+  {
+    id: 'motor-fla',
+    title: 'Motor FLA & Overcurrent Protection',
+    summary: 'Table FLA, 125% conductor sizing, and branch-circuit OCPD.',
+    necRefs: ['NEC Table 430.248', 'NEC Table 430.250', 'NEC 430.22', 'NEC 430.52'],
+  },
+  {
+    id: 'transformer',
+    title: 'Transformer Sizing & OCPD',
+    summary: 'Single- and three-phase FLA plus primary/secondary OCPD guidance.',
+    necRefs: ['NEC 450.3(B)'],
+  },
+  {
+    id: 'dwelling-load',
+    title: 'Dwelling Service Load',
+    summary: 'NEC 220 lighting, appliances, range, dryer, HVAC, and service size.',
+    necRefs: ['NEC Article 220'],
+  },
+  {
+    id: 'conduit-offset',
+    title: 'Conduit Bending Offsets',
+    summary: 'Multiplier, distance between bends, shrink, and mark layout.',
+    necRefs: [],
+  },
+  {
+    id: 'parallel-conductors',
+    title: 'Parallel Conductor Check',
+    summary: '1/0 minimum, derated ampacity, total sets, and EGC note.',
+    necRefs: ['NEC 310.10(G)', 'NEC Table 250.122'],
+  },
 ];
 
 export const calculatorById = (id: string) => CALCULATORS.find((c) => c.id === id);

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { BookmarkButton } from '../components/BookmarkButton';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { Disclaimer } from '../components/Logo';
 import { TocRail } from '../components/TocRail';
@@ -77,6 +78,12 @@ export function WireGuidePage() {
               Reviewed {procedure.lastReviewed}
             </span>
           </div>
+          <BookmarkButton
+            kind="procedure"
+            id={procedure.id}
+            title={procedure.title}
+            path={`/wireguide?procedure=${procedure.id}`}
+          />
         </header>
 
         {/* Safety always renders FIRST — spec rule. */}

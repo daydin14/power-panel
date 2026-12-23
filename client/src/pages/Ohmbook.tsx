@@ -1,8 +1,10 @@
 import { useEffect, useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { marked } from 'marked';
+import { BookmarkButton } from '../components/BookmarkButton';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { Disclaimer } from '../components/Logo';
+import { ReadAloud, plainTextFromHtml } from '../components/ReadAloud';
 import { TocRail } from '../components/TocRail';
 import { ARTICLES, articleById } from '../content/articles';
 import { annotateHeadings } from '../lib/toc';
@@ -100,6 +102,15 @@ export function ArticlePage() {
           )}
           <span className="text-base-content/50">Reviewed {article.lastReviewed}</span>
         </div>
+        <div className="flex flex-wrap gap-2 pt-1">
+          <BookmarkButton
+            kind="article"
+            id={article.id}
+            title={article.title}
+            path={`/ohmbook/${article.id}`}
+          />
+        </div>
+        <ReadAloud text={`${article.title}. ${article.summary}. ${plainTextFromHtml(annotated.html)}`} />
       </header>
 
       {/* Article bodies are our own reviewed content, rendered from markdown. */}

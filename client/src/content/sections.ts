@@ -73,8 +73,8 @@ export const SECTIONS: SectionMeta[] = [
     tagline: 'Calculators with worked solutions',
     icon: '🧮',
     phase: 1,
-    countLabel: '5 calculators',
-    planned: ['Ohm’s law wheel', 'Voltage drop', 'Conduit & box fill', 'Wire & breaker sizing'],
+    countLabel: '10 calculators',
+    planned: ['Ohm’s law wheel', 'Voltage drop', 'Conduit & box fill', 'Wire & breaker sizing', 'Motors, transformers, dwelling load'],
   },
   {
     id: 'codebook',

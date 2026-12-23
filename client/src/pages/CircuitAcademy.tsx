@@ -19,8 +19,9 @@ import {
 import { QUESTIONS, QUIZ_TOPICS, type QuizQuestion, type QuizTopic } from '../content/questions';
 import type { Difficulty } from '../lib/types';
 import { useAppStore } from '../stores/appStore';
+import { MockExam } from './MockExam';
 
-type Mode = 'home' | 'quiz' | 'flashcards' | 'games' | 'dashboard';
+type Mode = 'home' | 'quiz' | 'mock' | 'flashcards' | 'games' | 'dashboard';
 
 const topicLabel = (id: string) => QUIZ_TOPICS.find((t) => t.id === id)?.label ?? id;
 
@@ -35,6 +36,7 @@ export function CircuitAcademyPage() {
   const tabs: { id: Mode; label: string }[] = [
     { id: 'home', label: '🎓 Academy' },
     { id: 'quiz', label: '❓ Quizzes' },
+    { id: 'mock', label: '📝 Mock exam' },
     { id: 'flashcards', label: '🃏 Flashcards' },
     { id: 'games', label: '🎮 Games' },
     { id: 'dashboard', label: '📈 Progress' },
@@ -88,6 +90,7 @@ export function CircuitAcademyPage() {
         />
       )}
       {mode === 'quiz' && <QuizRunner daily={daily} key={daily ? 'daily' : 'quiz'} />}
+      {mode === 'mock' && <MockExam />}
       {mode === 'flashcards' && <Flashcards />}
       {mode === 'games' && <Games />}
       {mode === 'dashboard' && <Dashboard />}
@@ -200,6 +203,18 @@ function QuizRunner({ daily }: { daily: boolean }) {
 
   const current = run?.questions[index];
   const finished = run !== null && index >= run.questions.length;
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!run || finished || chosen !== null) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      const n = Number(e.key);
+      if (n >= 1 && n <= 4) setChosen(n - 1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [run, finished, chosen]);
 
   useEffect(() => {
     if (!run || finished || chosen !== null || secondsLeft === null) return;
@@ -853,6 +868,18 @@ function Dashboard() {
                 </li>
               ))}
             </ul>
+          )}
+          {progress.mockExams.length > 0 && (
+            <>
+              <h3 className="pt-2 font-bold">Mock exams</h3>
+              <ul className="space-y-1 text-sm">
+                {progress.mockExams.slice(0, 8).map((m) => (
+                  <li key={m.at}>
+                    {m.correct}/{m.total} · {m.pct}% · {m.passed ? 'Pass' : 'Below 70%'}
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
           {Object.keys(progress.gameBests).length > 0 && (
             <>
