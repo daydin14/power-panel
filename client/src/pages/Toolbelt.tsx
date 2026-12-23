@@ -227,7 +227,7 @@ export function ToolbeltPage() {
                   <div className="card-body p-5">
                     <h2 className="card-title text-base">{s.name}</h2>
                     <p className="text-base-content/70 text-sm">
-                      {totals.circuits} circuits · {totals.totalLoadWatts.toLocaleString()} W total load ·
+                      {totals.circuits} circuit{totals.circuits === 1 ? '' : 's'} · {totals.totalLoadWatts.toLocaleString()} W total load ·
                       updated {new Date(s.updatedAt).toLocaleDateString()}
                     </p>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -353,7 +353,7 @@ export function ToolbeltPage() {
               <p className="text-base-content/60 mt-2 text-sm">No circuits yet — add your first one below.</p>
             )}
             <p className="mt-3 text-sm font-semibold">
-              Totals: {scheduleTotals(draft).circuits} circuits ·{' '}
+              Totals: {scheduleTotals(draft).circuits} circuit{scheduleTotals(draft).circuits === 1 ? '' : 's'} ·{' '}
               {scheduleTotals(draft).totalLoadWatts.toLocaleString()} W ·{' '}
               {scheduleTotals(draft).totalBreakerAmps} A of breakers
             </p>

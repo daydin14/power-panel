@@ -7,6 +7,8 @@ export interface SectionMeta {
   tagline: string;
   icon: string; // emoji glyph — no icon font dependency
   phase: 1 | 2 | 3;
+  /** Content count shown on home cards (all sections are live). */
+  countLabel: string;
   /** What the section will contain (placeholder pages + home cards). */
   planned: string[];
 }
@@ -19,6 +21,7 @@ export const SECTIONS: SectionMeta[] = [
     tagline: 'Theories & fundamentals, in plain English',
     icon: 'Ω',
     phase: 1,
+    countLabel: '11 articles',
     planned: ['Ohm’s law & power', 'AC vs DC', 'Grounding vs bonding', 'How breakers work'],
   },
   {
@@ -28,6 +31,7 @@ export const SECTIONS: SectionMeta[] = [
     tagline: 'Dictionary & glossary of the trade',
     icon: '✦',
     phase: 1,
+    countLabel: '128 terms',
     planned: ['100+ terms', 'Slang & aka names', 'NEC article references'],
   },
   {
@@ -37,6 +41,7 @@ export const SECTIONS: SectionMeta[] = [
     tagline: 'Quizzes, flashcards & exam prep',
     icon: '🎓',
     phase: 2,
+    countLabel: '170 questions',
     planned: [
       'Topic quiz drills with explanations',
       'Flashcards with mastery tracking',
@@ -52,6 +57,7 @@ export const SECTIONS: SectionMeta[] = [
     tagline: 'Scenarios & wiring diagrams',
     icon: '🔀',
     phase: 3,
+    countLabel: '7 diagrams',
     planned: [
       'Interactive wiring diagrams (single-pole, 3-way, 4-way)',
       'GFCI protection layouts',
@@ -67,6 +73,7 @@ export const SECTIONS: SectionMeta[] = [
     tagline: 'Calculators with worked solutions',
     icon: '🧮',
     phase: 1,
+    countLabel: '5 calculators',
     planned: ['Ohm’s law wheel', 'Voltage drop', 'Conduit & box fill', 'Wire & breaker sizing'],
   },
   {
@@ -76,6 +83,7 @@ export const SECTIONS: SectionMeta[] = [
     tagline: 'NEC summaries & quick tables',
     icon: '📖',
     phase: 2,
+    countLabel: '12 tables',
     planned: [
       'Ampacity tables (NEC 2023)',
       'Color-code standards: 120/240, 208Y/120, 480Y/277',
@@ -91,6 +99,7 @@ export const SECTIONS: SectionMeta[] = [
     tagline: 'Step-by-step how-to procedures',
     icon: '🛠️',
     phase: 3,
+    countLabel: '11 procedures',
     planned: [
       'Replace a receptacle, step by step',
       'Wire a 3-way switch',
@@ -106,6 +115,7 @@ export const SECTIONS: SectionMeta[] = [
     tagline: 'Troubleshooting, safety & LOTO',
     icon: '⏚',
     phase: 3,
+    countLabel: '6 decision trees',
     planned: [
       'Guided troubleshooting: breaker trips, open neutral, dead circuit',
       'Multimeter, clamp meter & Megger guides',
@@ -120,6 +130,7 @@ export const SECTIONS: SectionMeta[] = [
     tagline: 'Pocket checklists & templates',
     icon: '🧰',
     phase: 3,
+    countLabel: '4 checklists',
     planned: [
       'Rough-in inspection checklist',
       'Panel schedule builder',

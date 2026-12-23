@@ -47,7 +47,7 @@ function Label({ x, y, children, anchor = 'middle', size = 12, bold = false }: {
   x: number; y: number; children: ReactNode; anchor?: 'start' | 'middle' | 'end'; size?: number; bold?: boolean;
 }) {
   return (
-    <text x={x} y={y} textAnchor={anchor} fontSize={size} fontWeight={bold ? 700 : 400} fill="currentColor">
+    <text x={x} y={y} textAnchor={anchor} fontSize={size + 1.5} fontWeight={bold ? 700 : 400} fill="currentColor">
       {children}
     </text>
   );
@@ -68,7 +68,7 @@ function Lamp({ x, y, on, label = 'Light' }: { x: number; y: number; on: boolean
       <circle cx={x} cy={y} r={26} fill={on ? '#facc15' : 'var(--color-base-300)'} stroke="currentColor" strokeOpacity={0.6} strokeWidth={2}
         style={on ? { filter: 'drop-shadow(0 0 14px rgba(250, 204, 21, 0.95))' } : undefined} />
       <path d={`M ${x - 14} ${y - 14} L ${x + 14} ${y + 14} M ${x + 14} ${y - 14} L ${x - 14} ${y + 14}`} stroke="currentColor" strokeOpacity={0.55} strokeWidth={2} />
-      <Label x={x} y={y + 46} bold>{label} {on ? 'ON' : 'off'}</Label>
+      <Label x={x - 44} y={y + 50} bold>{label} {on ? 'ON' : 'off'}</Label>
     </g>
   );
 }
@@ -118,7 +118,7 @@ function ToggleButton({ on, onClick, children }: { on: boolean; onClick: () => v
 
 function DiagramFrame({ children, label }: { children: ReactNode; label: string }) {
   return (
-    <figure className="bg-base-100 border-base-300 rounded-2xl border p-2" aria-label={label}>
+    <figure className="bg-base-100 border-base-300 rounded-2xl border p-3 sm:p-4" aria-label={label}>
       <svg viewBox="0 0 640 360" className="h-auto w-full" role="img" aria-label={label}>
         {children}
       </svg>
@@ -165,7 +165,7 @@ export function ThreeWayDiagram() {
         <Wire d="M216 158 H424" color={RED} energized={on && a} />
         <Wire d="M216 194 H424" color={BLUE} energized={on && !a} />
         <Label x={320} y={146} size={11}>traveler 1 (red)</Label>
-        <Label x={320} y={216} size={11}>traveler 2 (blue here)</Label>
+        <Label x={320} y={226} size={11}>traveler 2 (blue here)</Label>
         <Wire d="M424 176 H476" color={HOT} energized={on} />
         <Wire d="M476 176 H560 V146" color={RED} energized={on} />
         <Lamp x={560} y={120} on={on} />
@@ -247,9 +247,10 @@ export function GfciDiagram() {
         <circle cx={282} cy={162} r={5} fill="currentColor" />
         <rect x={243} y={182} width={44} height={14} rx={4} fill={tripped ? '#dc2626' : '#16a34a'} />
         <Label x={265} y={193} size={10} bold>{tripped ? 'TRIPPED' : 'RESET'}</Label>
-        <Label x={265} y={232} size={11}>compares hot vs neutral current</Label>
-        <Wire d="M350 176 H470" color={HOT} energized={downstreamOn} />
-        <Wire d="M350 204 H470" color={NEUTRAL} energized={downstreamOn && !fault} />
+        <Label x={265} y={228} size={11}>compares hot vs</Label>
+        <Label x={265} y={244} size={11}>neutral current</Label>
+        <Wire d="M350 176 H470" color={RED} energized={downstreamOn} />
+        <Wire d="M350 204 H470" color={BLUE} energized={downstreamOn && !fault} />
         <Label x={410} y={160} size={11} bold>LOAD</Label>
         <DeviceBox x={470} y={110} w={140} h={150} title="Downstream receptacle" />
         <rect x={515} y={140} width={50} height={70} rx={10} fill="var(--color-base-300)" stroke="currentColor" strokeOpacity={0.6} strokeWidth={2} />

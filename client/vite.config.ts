@@ -13,6 +13,9 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      // Registration is manual in src/pwa.ts (auto-reload on update +
+      // hourly/focus update checks) — don't also inject a register script.
+      injectRegister: false,
       includeAssets: ['favicon.svg', 'icons/*.png'],
       manifest: {
         name: "Dave's Power Panel",
@@ -38,6 +41,11 @@ export default defineConfig({
       workbox: {
         // Precache the whole app + content so it works with no signal.
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
+        // New deploys take over immediately; src/pwa.ts reloads once so
+        // returning users never sit on a stale build.
+        skipWaiting: true,
+        clientsClaim: true,
+        cleanupOutdatedCaches: true,
       },
     }),
   ],

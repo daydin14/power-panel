@@ -50,7 +50,9 @@ one pull request per phase.
   burial depths, support distances, GFCI/AFCI by room, working clearances,
   receptacle spacing, standard breaker sizes, box-fill allowances).
   User-data schema migrated v1 → v2 (progress added, nothing lost).
-- **Phase 3 (v0.3.0) — built:** **Junction** (7 interactive SVG wiring
+- **Polish (v0.3.1):** two-row desktop header (all sections + search fit 1024px+), answered-quiz/game contrast, countable 1/16" tape ticks, Codebook deep-links clear filters and scroll, badge/checkbox contrast, theme dropdown closes on select, content-count home badges, diagram label/legend fixes, and PWA auto-update (new deploys activate and reload automatically; hourly + on-focus update checks — no more stale builds for returning users).
+
+**Phase 3 (v0.3.0) — built:** **Junction** (7 interactive SVG wiring
   diagrams — single-pole, 3-way, 4-way, GFCI line/load, receptacle
   pigtail vs feed-through, subpanel feeder, ceiling fan/light — plus a
   blueprint symbol decoder and scenario walkthroughs), **WireGuide**

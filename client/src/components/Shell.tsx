@@ -32,6 +32,25 @@ function ThemeControls() {
   const setTheme = useAppStore((s) => s.setTheme);
   const toggleDarkLight = useAppStore((s) => s.toggleDarkLight);
   const dark = isDarkTheme(theme);
+  // Controlled dropdown: closes on selection, outside click, and Escape.
+  // (The CSS-only daisyUI dropdown stayed open after picking a theme.)
+  const [open, setOpen] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onClick = (e: MouseEvent) => {
+      if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onClick);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open ]);
   return (
     <div className="flex items-center gap-1">
       <button
@@ -42,26 +61,38 @@ function ThemeControls() {
       >
         {dark ? '☀️' : '🌙'}
       </button>
-      <div className="dropdown dropdown-end">
-        <button tabIndex={0} className="btn btn-ghost btn-sm gap-1" aria-label="Choose theme">
+      <div ref={boxRef} className="relative">
+        <button
+          className="btn btn-ghost btn-sm gap-1"
+          aria-label="Choose theme"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+        >
           🎨 <span className="hidden sm:inline">Theme</span> ▾
         </button>
-        <ul
-          tabIndex={0}
-          className="dropdown-content menu bg-base-200 rounded-box z-50 w-52 p-2 shadow-xl"
-        >
-          {THEMES.map((t) => (
-            <li key={t.name}>
-              <button
-                className={t.name === theme ? 'active' : ''}
-                onClick={() => setTheme(t.name)}
-              >
-                <span>{t.dark ? '🌙' : '☀️'}</span> {t.label}
-                {t.name === theme && <span className="ml-auto">✓</span>}
-              </button>
-            </li>
-          ))}
-        </ul>
+        {open && (
+          <ul
+            role="menu"
+            className="menu bg-base-200 rounded-box absolute right-0 z-50 mt-2 w-52 p-2 shadow-xl"
+          >
+            {THEMES.map((t) => (
+              <li key={t.name}>
+                <button
+                  role="menuitem"
+                  className={t.name === theme ? 'active' : ''}
+                  onClick={() => {
+                    setTheme(t.name);
+                    setOpen(false);
+                  }}
+                >
+                  <span>{t.dark ? '🌙' : '☀️'}</span> {t.label}
+                  {t.name === theme && <span className="ml-auto">✓</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );
@@ -125,7 +156,7 @@ export function GlobalSearch({ autoFocus = false }: { autoFocus?: boolean }) {
         />
       </label>
       {open && (
-        <ul className="menu bg-base-200 rounded-box absolute right-0 left-0 z-50 mt-2 max-h-96 overflow-y-auto p-2 shadow-2xl">
+        <ul className="menu bg-base-200 rounded-box absolute right-0 left-0 z-50 mt-2 max-h-[70dvh] overflow-y-auto overscroll-contain p-2 shadow-2xl">
           {results.length === 0 && (
             <li className="text-base-content/60 px-3 py-2 text-sm">
               No matches for “{query}” yet.
@@ -133,12 +164,15 @@ export function GlobalSearch({ autoFocus = false }: { autoFocus?: boolean }) {
           )}
           {results.map((r) => (
             <li key={`${r.kind}-${r.id}`}>
-              <button onClick={() => go(r)} className="flex flex-col items-start gap-0.5">
-                <span className="font-semibold">
+              <button
+                onClick={() => go(r)}
+                className="flex w-full flex-col items-start gap-0.5 text-left whitespace-normal"
+              >
+                <span className="font-semibold whitespace-normal">
                   <span className="badge badge-sm badge-outline mr-2 capitalize">{r.kind}</span>
                   {r.title}
                 </span>
-                <span className="text-base-content/60 line-clamp-1 text-xs">{r.subtitle}</span>
+                <span className="text-base-content/60 text-xs whitespace-normal">{r.subtitle}</span>
               </button>
             </li>
           ))}
@@ -157,36 +191,42 @@ export function Shell() {
   return (
     <div className="bg-base-100 text-base-content flex min-h-dvh flex-col">
       <header className="bg-base-100/85 border-base-300 sticky top-0 z-40 border-b backdrop-blur">
-        <div className="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-2.5">
+        {/* Two-row header on lg+: row 1 = brand + search + theme,
+            row 2 = all nine sections + Settings, centered, no overflow
+            or truncation at any width from 1024px up. */}
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5">
           <Link to="/" className="flex shrink-0 items-center gap-2">
             <Logo size="sm" />
-            <span className="hidden font-bold sm:inline">
+            <span className="hidden font-bold whitespace-nowrap sm:inline">
               Dave&apos;s Power Panel
             </span>
           </Link>
-          <nav className="ml-2 hidden gap-0.5 overflow-x-auto lg:flex" aria-label="Primary">
+          <div className="ml-auto flex items-center gap-2">
+            <div className="hidden w-72 lg:block xl:w-80">
+              <GlobalSearch />
+            </div>
+            <ThemeControls />
+          </div>
+          <nav
+            className="border-base-300/60 order-3 hidden w-full flex-wrap items-center justify-center gap-0.5 border-t pt-1.5 lg:flex"
+            aria-label="Primary"
+          >
             {NAV.slice(1).map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `btn btn-ghost btn-sm whitespace-nowrap px-2 ${isActive ? 'text-primary' : ''}`
+                  `btn btn-ghost btn-sm px-2.5 whitespace-nowrap ${isActive ? 'text-primary' : ''}`
                 }
               >
                 {item.label}
               </NavLink>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-2">
-            <div className="hidden w-64 lg:block">
-              <GlobalSearch />
-            </div>
-            <ThemeControls />
-          </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-5 pb-24 md:pb-10">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-10">
         <Outlet />
       </main>
 

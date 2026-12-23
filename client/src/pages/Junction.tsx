@@ -91,7 +91,7 @@ export function JunctionPage() {
     const DiagramComponent = DIAGRAM_COMPONENTS[diagram.id];
     const procedure = PROCEDURES.find((p) => p.id === diagram.relatedProcedure);
     return (
-      <article className="mx-auto max-w-3xl space-y-5">
+      <article className="mx-auto max-w-4xl space-y-5">
         <button className="btn btn-ghost btn-sm -ml-2" onClick={() => setParams({})}>
           ← Junction
         </button>
@@ -109,7 +109,11 @@ export function JunctionPage() {
           <ul className="space-y-1.5">
             {diagram.legend.map((l) => (
               <li key={l.label} className="flex items-center gap-2 text-sm">
-                <span className="border-base-300 inline-block h-3.5 w-8 shrink-0 rounded border" style={{ backgroundColor: l.color }} aria-hidden />
+                <span
+                  className="border-base-content/50 inline-block h-2.5 w-10 shrink-0 rounded-full border-2"
+                  style={{ backgroundColor: l.color }}
+                  aria-hidden
+                />
                 <span><strong>{l.label}</strong> — {l.meaning}</span>
               </li>
             ))}
