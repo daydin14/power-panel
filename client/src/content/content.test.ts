@@ -7,6 +7,11 @@ import { CODEBOOK_TABLES } from './codebook';
 import { DEDICATED_FLASHCARDS } from './flashcards';
 import { QUESTIONS, QUIZ_TOPICS } from './questions';
 import { CONDUCTORS, CONDUIT_AREAS } from './tables';
+import { PROCEDURES } from './procedures';
+import { BLUEPRINT_SYMBOLS, DIAGRAMS, SCENARIOS } from './junction';
+import { LOTO_STEPS, METER_GUIDES, PPE_ARTICLE, TROUBLE_TREES } from './grounded';
+import { CHECKLISTS, LOADOUTS } from './toolbelt';
+import { DIAGRAM_COMPONENTS } from '../components/diagrams';
 
 /**
  * Content validation — runs in CI so bad content fails the build,
@@ -19,7 +24,7 @@ describe('content integrity', () => {
   });
 
   it('has unique ids everywhere', () => {
-    for (const list of [GLOSSARY, ARTICLES, CALCULATORS, SECTIONS, CONDUCTORS, QUESTIONS, CODEBOOK_TABLES, DEDICATED_FLASHCARDS]) {
+    for (const list of [GLOSSARY, ARTICLES, CALCULATORS, SECTIONS, CONDUCTORS, QUESTIONS, CODEBOOK_TABLES, DEDICATED_FLASHCARDS, PROCEDURES, DIAGRAMS, SCENARIOS, BLUEPRINT_SYMBOLS, TROUBLE_TREES, CHECKLISTS, LOADOUTS]) {
       const ids = list.map((x) => x.id);
       expect(new Set(ids).size).toBe(ids.length);
     }
@@ -108,6 +113,121 @@ describe('content integrity', () => {
       for (const row of t.rows) {
         expect(row.length, `${t.id} row`).toBe(t.columns.length);
       }
+    }
+  });
+
+  it('procedures: 10+, safety first and non-empty, steps and cross-links valid', () => {
+    expect(PROCEDURES.length).toBeGreaterThanOrEqual(10);
+    const diagramIds = new Set(DIAGRAMS.map((d) => d.id));
+    const termIds = new Set(GLOSSARY.map((t) => t.id));
+    for (const p of PROCEDURES) {
+      expect(p.safety.length, p.id).toBeGreaterThanOrEqual(3);
+      expect(p.steps.length, p.id).toBeGreaterThanOrEqual(5);
+      expect(p.tools.length, p.id).toBeGreaterThan(0);
+      expect(p.materials.length, p.id).toBeGreaterThan(0);
+      expect(p.lastReviewed, p.id).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      for (const d of p.relatedDiagrams ?? []) {
+        expect(diagramIds.has(d), `${p.id} → diagram ${d}`).toBe(true);
+      }
+      for (const t of p.relatedTerms ?? []) {
+        expect(termIds.has(t), `${p.id} → term ${t}`).toBe(true);
+      }
+    }
+  });
+
+  it('diagrams: every meta has a component, legend, mistakes; links resolve', () => {
+    expect(DIAGRAMS.length).toBeGreaterThanOrEqual(7);
+    const procedureIds = new Set(PROCEDURES.map((p) => p.id));
+    const termIds = new Set(GLOSSARY.map((t) => t.id));
+    for (const d of DIAGRAMS) {
+      expect(DIAGRAM_COMPONENTS[d.id], d.id).toBeDefined();
+      expect(d.legend.length, d.id).toBeGreaterThanOrEqual(3);
+      expect(d.mistakes.length, d.id).toBeGreaterThanOrEqual(3);
+      expect(d.body.length, d.id).toBeGreaterThan(300);
+      if (d.relatedProcedure) {
+        expect(procedureIds.has(d.relatedProcedure), `${d.id} → ${d.relatedProcedure}`).toBe(true);
+      }
+      for (const t of d.relatedTerms ?? []) {
+        expect(termIds.has(t), `${d.id} → term ${t}`).toBe(true);
+      }
+    }
+    // No orphan components without metadata.
+    for (const id of Object.keys(DIAGRAM_COMPONENTS)) {
+      expect(DIAGRAMS.some((d) => d.id === id), id).toBe(true);
+    }
+  });
+
+  it('scenarios and symbols are complete; scenario links resolve', () => {
+    expect(SCENARIOS.length).toBeGreaterThanOrEqual(3);
+    expect(BLUEPRINT_SYMBOLS.length).toBeGreaterThanOrEqual(18);
+    const diagramIds = new Set(DIAGRAMS.map((d) => d.id));
+    const procedureIds = new Set(PROCEDURES.map((p) => p.id));
+    const termIds = new Set(GLOSSARY.map((t) => t.id));
+    for (const s of SCENARIOS) {
+      expect(s.body.length, s.id).toBeGreaterThan(500);
+      for (const d of s.relatedDiagrams ?? []) expect(diagramIds.has(d), `${s.id} → ${d}`).toBe(true);
+      for (const p of s.relatedProcedures ?? []) expect(procedureIds.has(p), `${s.id} → ${p}`).toBe(true);
+      for (const t of s.relatedTerms ?? []) expect(termIds.has(t), `${s.id} → ${t}`).toBe(true);
+    }
+    for (const sym of BLUEPRINT_SYMBOLS) {
+      expect(sym.meaning.length, sym.id).toBeGreaterThan(10);
+      expect(sym.glyph.length, sym.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('trouble trees: nodes reachable, options resolve, results complete', () => {
+    expect(TROUBLE_TREES.length).toBeGreaterThanOrEqual(6);
+    const procedureIds = new Set(PROCEDURES.map((p) => p.id));
+    const termIds = new Set(GLOSSARY.map((t) => t.id));
+    for (const tree of TROUBLE_TREES) {
+      expect(tree.nodes[tree.root], tree.id).toBeDefined();
+      // BFS from root: every node must be reachable, every next must exist.
+      const seen = new Set<string>([tree.root]);
+      const queue = [tree.root];
+      let results = 0;
+      while (queue.length) {
+        const node = tree.nodes[queue.shift()!];
+        if (node.kind === 'question') {
+          expect(node.options.length, `${tree.id} question`).toBeGreaterThanOrEqual(2);
+          for (const opt of node.options) {
+            expect(tree.nodes[opt.next], `${tree.id} → ${opt.next}`).toBeDefined();
+            if (!seen.has(opt.next)) {
+              seen.add(opt.next);
+              queue.push(opt.next);
+            }
+          }
+        } else {
+          results += 1;
+          expect(node.causes.length, tree.id).toBeGreaterThan(0);
+          expect(node.nextSteps.length, tree.id).toBeGreaterThan(0);
+          expect(node.callPro.length, tree.id).toBeGreaterThan(20);
+          expect(['info', 'caution', 'danger'], tree.id).toContain(node.severity);
+        }
+      }
+      expect(seen.size, `${tree.id} unreachable nodes`).toBe(Object.keys(tree.nodes).length);
+      expect(results, tree.id).toBeGreaterThanOrEqual(3);
+      for (const p of tree.relatedProcedures ?? []) expect(procedureIds.has(p), `${tree.id} → ${p}`).toBe(true);
+      for (const t of tree.relatedTerms ?? []) expect(termIds.has(t), `${tree.id} → ${t}`).toBe(true);
+    }
+  });
+
+  it('grounded guides, PPE, LOTO, checklists, loadouts are complete', () => {
+    expect(METER_GUIDES.length).toBeGreaterThanOrEqual(3);
+    for (const a of [...METER_GUIDES, PPE_ARTICLE]) {
+      expect(a.section, a.id).toBe('grounded');
+      expect(a.body.length, a.id).toBeGreaterThan(500);
+    }
+    expect(LOTO_STEPS.length).toBeGreaterThanOrEqual(8);
+    expect(new Set(LOTO_STEPS.map((s) => s.id)).size).toBe(LOTO_STEPS.length);
+    expect(CHECKLISTS.length).toBeGreaterThanOrEqual(4);
+    for (const c of CHECKLISTS) {
+      expect(c.items.length, c.id).toBeGreaterThanOrEqual(10);
+      expect(new Set(c.items.map((i) => i.id)).size, c.id).toBe(c.items.length);
+    }
+    expect(LOADOUTS.length).toBeGreaterThanOrEqual(4);
+    for (const l of LOADOUTS) {
+      expect(l.tools.length, l.id).toBeGreaterThanOrEqual(8);
+      expect(l.materials.length, l.id).toBeGreaterThanOrEqual(6);
     }
   });
 });
