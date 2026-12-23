@@ -382,15 +382,17 @@ function QuizRunner({ daily }: { daily: boolean }) {
             return (
               <button
                 key={i}
-                disabled={revealed}
-                onClick={() => setChosen(i)}
+                tabIndex={revealed ? -1 : 0}
+                onClick={() => {
+                  if (!revealed) setChosen(i);
+                }}
                 className={`btn h-auto justify-start whitespace-normal py-3 text-left ${
                   revealed && isAnswer
-                    ? 'btn-success ring-success ring-2 ring-offset-2 ring-offset-base-200 disabled:opacity-100'
+                    ? 'choice-correct pointer-events-none ring-2 ring-success ring-offset-2 ring-offset-base-200'
                     : revealed && isChosen
-                      ? 'btn-error ring-error ring-2 ring-offset-2 ring-offset-base-200 disabled:opacity-100'
+                      ? 'choice-wrong pointer-events-none ring-2 ring-error ring-offset-2 ring-offset-base-200'
                       : revealed
-                        ? 'btn-outline disabled:opacity-75'
+                        ? 'choice-other pointer-events-none'
                         : 'btn-outline'
                 }`}
               >
@@ -723,18 +725,19 @@ function Games() {
           {q.choices.map((choice, i) => (
             <button
               key={i}
-              disabled={revealed}
+              tabIndex={revealed ? -1 : 0}
               onClick={() => {
+                if (revealed) return;
                 setChosen(i);
                 if (i === q.answerIndex) setScore((s) => s + 1);
               }}
               className={`btn h-auto justify-start whitespace-normal py-3 text-left ${
                 revealed && i === q.answerIndex
-                  ? 'btn-success ring-success ring-2 ring-offset-2 ring-offset-base-200 disabled:opacity-100'
+                  ? 'choice-correct pointer-events-none ring-2 ring-success ring-offset-2 ring-offset-base-200'
                   : revealed && i === chosen
-                    ? 'btn-error ring-error ring-2 ring-offset-2 ring-offset-base-200 disabled:opacity-100'
+                    ? 'choice-wrong pointer-events-none ring-2 ring-error ring-offset-2 ring-offset-base-200'
                     : revealed
-                      ? 'btn-outline disabled:opacity-75'
+                      ? 'choice-other pointer-events-none'
                       : 'btn-outline'
               }`}
             >
