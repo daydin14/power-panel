@@ -1,7 +1,10 @@
 import { create } from 'zustand';
+import { dateKey, touchStreak } from '../lib/dates';
 import {
   loadUserData,
   saveUserData,
+  type MasteryState,
+  type QuizAttempt,
   type RecentItem,
   type UserData,
 } from '../lib/storage';
@@ -35,6 +38,11 @@ interface AppState {
   toggleDarkLight: () => void;
   addRecent: (item: Omit<RecentItem, 'at'>) => void;
   replaceData: (data: UserData) => void;
+  /** Persist a finished quiz/daily attempt and feed the streak. */
+  recordAttempt: (attempt: QuizAttempt) => void;
+  setFlashcardMastery: (cardId: string, state: MasteryState) => void;
+  completeDailyDrill: (correct: number, total: number) => void;
+  recordGameScore: (gameId: string, score: number, total: number) => void;
 }
 
 function applyTheme(name: string) {
@@ -77,6 +85,41 @@ export const useAppStore = create<AppState>((set, get) => {
 
     replaceData: (data) => {
       applyTheme(data.settings.theme);
+      saveUserData(data);
+      set({ data });
+    },
+
+    recordAttempt: (attempt) => {
+      const data = structuredClone(get().data);
+      data.progress.quizAttempts = [attempt, ...data.progress.quizAttempts].slice(0, 100);
+      data.progress.streak = touchStreak(data.progress.streak);
+      saveUserData(data);
+      set({ data });
+    },
+
+    setFlashcardMastery: (cardId, state) => {
+      const data = structuredClone(get().data);
+      data.progress.flashcardMastery[cardId] = state;
+      data.progress.streak = touchStreak(data.progress.streak);
+      saveUserData(data);
+      set({ data });
+    },
+
+    completeDailyDrill: (correct, total) => {
+      const data = structuredClone(get().data);
+      data.progress.dailyDrill = { date: dateKey(), correct, total };
+      data.progress.streak = touchStreak(data.progress.streak);
+      saveUserData(data);
+      set({ data });
+    },
+
+    recordGameScore: (gameId, score, total) => {
+      const data = structuredClone(get().data);
+      const prev = data.progress.gameBests[gameId];
+      if (!prev || score > prev.score) {
+        data.progress.gameBests[gameId] = { score, total, at: Date.now() };
+      }
+      data.progress.streak = touchStreak(data.progress.streak);
       saveUserData(data);
       set({ data });
     },

@@ -1,11 +1,12 @@
 import Fuse from 'fuse.js';
 import { ARTICLES } from '../content/articles';
 import { CALCULATORS } from '../content/calculators';
+import { CODEBOOK_TABLES } from '../content/codebook';
 import { GLOSSARY } from '../content/glossary';
 import { SECTIONS } from '../content/sections';
 
 export interface SearchEntry {
-  kind: 'article' | 'term' | 'calculator' | 'section';
+  kind: 'article' | 'term' | 'calculator' | 'section' | 'table';
   id: string;
   title: string;
   subtitle: string;
@@ -37,6 +38,14 @@ export const SEARCH_INDEX: SearchEntry[] = [
     subtitle: `Load Calc · ${c.summary}`,
     path: `/load-calc/${c.id}`,
     keywords: c.necRefs.join(' '),
+  })),
+  ...CODEBOOK_TABLES.map<SearchEntry>((t) => ({
+    kind: 'table',
+    id: t.id,
+    title: t.title,
+    subtitle: `Codebook · NEC ${t.necEdition} · ${t.summary ?? ''}`,
+    path: `/codebook?table=${t.id}`,
+    keywords: t.keywords ?? '',
   })),
   ...SECTIONS.map<SearchEntry>((s) => ({
     kind: 'section',

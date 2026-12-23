@@ -44,6 +44,12 @@ export interface CodeTable {
   columns: string[];
   rows: (string | number)[][];
   footnotes?: string[];
+  /** Phase 2 Codebook fields. */
+  summary?: string;
+  category?: string;
+  lastReviewed?: string;
+  njNote?: string;
+  keywords?: string;
 }
 
 export interface CalculatorMeta {

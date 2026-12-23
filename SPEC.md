@@ -178,7 +178,7 @@ Later: motor FLA/overcurrent, transformer sizing, service load calc
 - JSON export/import of user data; README with architecture + accuracy
   policy; CI (typecheck, test, build) + Pages deploy workflow
 
-### Phase 2 — Learn: Circuit Academy + Codebook
+### Phase 2 — Learn: Circuit Academy + Codebook ✅ built (v0.2.0, 2026-12-23)
 - **Circuit Academy:** quiz engine (topic drills, timed mode), flashcards
   with mastery tracking, streaks, score history, tape-measure drill game,
   wire-color/gauge games; 150+ questions with explanations

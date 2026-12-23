@@ -29,12 +29,14 @@ export function PlaceholderPage({ sectionId }: { sectionId: string }) {
       </section>
       <p className="text-base-content/70 text-center">
         Dave&apos;s Power Panel is built in phases, one pull request at a time.
-        Meanwhile, the Phase 1 sections are ready:
+        Meanwhile, these sections are ready:
       </p>
       <div className="flex flex-wrap justify-center gap-2">
         <Link to="/ohmbook" className="btn btn-primary btn-sm rounded-full">Ω Ohmbook</Link>
         <Link to="/load-calc" className="btn btn-outline btn-sm rounded-full">🧮 Load Calc</Link>
         <Link to="/spark-notes" className="btn btn-outline btn-sm rounded-full">✦ Spark Notes</Link>
+        <Link to="/circuit-academy" className="btn btn-outline btn-sm rounded-full">🎓 Circuit Academy</Link>
+        <Link to="/codebook" className="btn btn-outline btn-sm rounded-full">📖 Codebook</Link>
       </div>
     </div>
   );
@@ -110,8 +112,8 @@ export function SettingsPage() {
       <section className="bg-base-200 space-y-3 rounded-2xl p-5">
         <h2 className="font-bold">Your data</h2>
         <p className="text-base-content/70 text-sm">
-          Theme, recent items, and (in later phases) quiz progress and
-          checklists live only in this browser. Export a backup, or import one
+          Theme, recent items, quiz progress, flashcard mastery, and streaks
+          live only in this browser. Export a backup, or import one
           on a new device.
         </p>
         <div className="flex flex-wrap gap-2">
@@ -144,8 +146,8 @@ export function SettingsPage() {
       <section className="bg-base-200 space-y-2 rounded-2xl p-5">
         <h2 className="font-bold">About</h2>
         <p className="text-base-content/70 text-sm">
-          Dave&apos;s Power Panel v0.1.0 (Phase 1: Ohmbook, Load Calc, Spark
-          Notes). Static site, no backend, no accounts, no tracking — install
+          Dave&apos;s Power Panel v0.2.0 (Phase 1: Ohmbook, Load Calc, Spark
+          Notes; Phase 2: Circuit Academy, Codebook). Static site, no backend, no accounts, no tracking — install
           it from your browser menu and it works offline.
         </p>
         <Disclaimer compact />
