@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { Breadcrumbs } from '../components/Breadcrumbs';
 import { Disclaimer } from '../components/Logo';
 import { CALCULATORS, calculatorById } from '../content/calculators';
 import {
@@ -528,7 +529,7 @@ export function LoadCalcList() {
           <Link
             key={c.id}
             to={`/load-calc/${c.id}`}
-            className="card bg-base-200 border-base-300 hover:border-primary/60 border transition-colors"
+            className="card bg-base-200 border-base-300 lift-card border"
           >
             <div className="card-body p-5">
               <h2 className="card-title text-base">{c.title}</h2>
@@ -580,9 +581,13 @@ export function CalculatorPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <Link to="/load-calc" className="btn btn-ghost btn-sm -ml-2">
-        ← Load Calc
-      </Link>
+      <Breadcrumbs
+        items={[
+          { label: 'Home', to: '/' },
+          { label: 'Load Calc', to: '/load-calc' },
+          { label: meta.title },
+        ]}
+      />
       <header className="space-y-1">
         <h1 className="text-3xl font-black tracking-tight">{meta.title}</h1>
         <p className="text-base-content/70">{meta.summary}</p>

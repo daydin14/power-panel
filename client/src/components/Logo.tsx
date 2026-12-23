@@ -6,8 +6,8 @@ export function Logo({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
       className={`inline-flex items-baseline font-black tracking-tight ${text}`}
       aria-label="Dave's Power Panel"
     >
-      <span className="text-primary">DP</span>
-      <sup className="text-secondary" style={{ fontSize: '0.55em' }}>
+      <span className="text-base-content">DP</span>
+      <sup className="text-base-content" style={{ fontSize: '0.55em' }}>
         2
       </sup>
     </span>

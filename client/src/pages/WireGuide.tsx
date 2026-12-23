@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { Breadcrumbs } from '../components/Breadcrumbs';
 import { Disclaimer } from '../components/Logo';
+import { TocRail } from '../components/TocRail';
 import { DIAGRAMS } from '../content/junction';
 import { PROCEDURES } from '../content/procedures';
 import { termById } from '../content/glossary';
@@ -44,11 +46,24 @@ export function WireGuidePage() {
 
   if (procedure) {
     const doneCount = procedure.steps.filter((_, i) => doneSteps[i]).length;
+    const toc = [
+      { id: 'wg-safety', text: 'Safety first', level: 2 },
+      { id: 'wg-tools', text: 'Tools & materials', level: 2 },
+      { id: 'wg-steps', text: 'Steps', level: 2 },
+      ...(procedure.relatedDiagrams?.length || procedure.relatedTerms?.length
+        ? [{ id: 'wg-keep-going', text: 'Keep going', level: 2 }]
+        : []),
+    ];
     return (
-      <article className="mx-auto max-w-3xl space-y-5">
-        <button className="btn btn-ghost btn-sm -ml-2" onClick={() => setParams({})}>
-          ← WireGuide
-        </button>
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:items-start lg:gap-6">
+      <article className="mx-auto max-w-3xl space-y-5 lg:mx-0">
+        <Breadcrumbs
+          items={[
+            { label: 'Home', to: '/' },
+            { label: 'WireGuide', to: '/wireguide' },
+            { label: procedure.title },
+          ]}
+        />
         <header className="space-y-2">
           <h1 className="text-3xl font-black tracking-tight">🛠️ {procedure.title}</h1>
           <p className="text-base-content/70 text-lg">{procedure.summary}</p>
@@ -65,29 +80,35 @@ export function WireGuidePage() {
         </header>
 
         {/* Safety always renders FIRST — spec rule. */}
-        <section className="bg-error/10 border-error/50 rounded-2xl border-2 p-5" aria-label="Safety first">
+        <section id="wg-safety" className="bg-error/10 border-error/50 scroll-mt-24 rounded-2xl border-2 p-5" aria-label="Safety first">
           <h2 className="mb-2 font-bold">🦺 Safety first — read before touching anything</h2>
           <ul className="list-inside list-disc space-y-1.5">
             {procedure.safety.map((s) => <li key={s}>{s}</li>)}
           </ul>
         </section>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <section className="bg-base-200 rounded-2xl p-5">
-            <h2 className="mb-2 font-bold">🧰 Tools</h2>
-            <ul className="list-inside list-disc space-y-1 text-sm">
-              {procedure.tools.map((t) => <li key={t}>{t}</li>)}
-            </ul>
-          </section>
-          <section className="bg-base-200 rounded-2xl p-5">
-            <h2 className="mb-2 font-bold">📦 Materials</h2>
-            <ul className="list-inside list-disc space-y-1 text-sm">
-              {procedure.materials.map((m) => <li key={m}>{m}</li>)}
-            </ul>
-          </section>
+        <div id="wg-tools" className="grid scroll-mt-24 gap-3 sm:grid-cols-2">
+          <div className="collapse-arrow collapse bg-base-200">
+            <input type="checkbox" defaultChecked aria-label="Toggle tools list" />
+            <div className="collapse-title font-bold">🧰 Tools</div>
+            <div className="collapse-content">
+              <ul className="list-inside list-disc space-y-1 text-sm">
+                {procedure.tools.map((t) => <li key={t}>{t}</li>)}
+              </ul>
+            </div>
+          </div>
+          <div className="collapse-arrow collapse bg-base-200">
+            <input type="checkbox" defaultChecked aria-label="Toggle materials list" />
+            <div className="collapse-title font-bold">📦 Materials</div>
+            <div className="collapse-content">
+              <ul className="list-inside list-disc space-y-1 text-sm">
+                {procedure.materials.map((m) => <li key={m}>{m}</li>)}
+              </ul>
+            </div>
+          </div>
         </div>
 
-        <section aria-label="Steps">
+        <section id="wg-steps" className="scroll-mt-24" aria-label="Steps">
           <div className="mb-3 flex flex-wrap items-center gap-3">
             <h2 className="font-bold">Steps</h2>
             <progress
@@ -145,7 +166,7 @@ export function WireGuidePage() {
         </section>
 
         {(procedure.relatedDiagrams?.length || procedure.relatedTerms?.length) && (
-          <section className="bg-base-200 rounded-2xl p-5">
+          <section id="wg-keep-going" className="bg-base-200 scroll-mt-24 rounded-2xl p-5">
             <h2 className="mb-3 font-bold">Keep going</h2>
             <div className="flex flex-wrap gap-2">
               {procedure.relatedDiagrams?.map((did) => {
@@ -169,6 +190,8 @@ export function WireGuidePage() {
         )}
         <Disclaimer compact />
       </article>
+      <TocRail items={toc} />
+      </div>
     );
   }
 
@@ -213,7 +236,7 @@ export function WireGuidePage() {
           <button
             key={p.id}
             onClick={() => setParams({ procedure: p.id })}
-            className="card bg-base-200 border-base-300 hover:border-primary/60 border text-left transition-colors"
+            className="card bg-base-200 border-base-300 lift-card border text-left"
           >
             <div className="card-body p-5">
               <h2 className="card-title text-base leading-snug">{p.title}</h2>

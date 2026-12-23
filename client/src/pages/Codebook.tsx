@@ -51,65 +51,61 @@ function TableCard({
   }, [forceOpen]);
   return (
     <section
-      className="card bg-base-200 border-base-300 scroll-mt-36 border"
+      className={`collapse-arrow collapse bg-base-200 border-base-300 scroll-mt-24 border ${open ? 'collapse-open' : ''}`}
       id={table.id}
     >
-      <div className="card-body space-y-3 p-5">
-        <button
-          className="flex w-full flex-wrap items-center gap-2 text-left"
-          onClick={() => setOpen((o) => !o)}
-          aria-expanded={open}
-        >
-          <h2 className="card-title text-lg">{table.title}</h2>
-          <span className="badge badge-primary badge-sm">NEC {table.necEdition}</span>
-          {table.category && <span className="badge badge-outline badge-sm">{table.category}</span>}
-          <span className="ml-auto" aria-hidden>{open ? '▾' : '▸'}</span>
-        </button>
+      <button
+        type="button"
+        className="collapse-title flex w-full flex-wrap items-center gap-2 text-left"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+      >
+        <h2 className="text-lg font-bold">{table.title}</h2>
+        <span className="badge badge-primary badge-sm">NEC {table.necEdition}</span>
+        {table.category && <span className="badge badge-outline badge-sm">{table.category}</span>}
+      </button>
+      <div className="collapse-content space-y-3">
         {table.summary && <p className="text-base-content/80">{table.summary}</p>}
-        {open && (
-          <>
-            <div className="max-w-full overflow-x-auto">
-              <table className="table-zebra table-sm table w-full">
-                <thead>
-                  <tr>
-                    {table.columns.map((c) => (
-                      <th key={c} className="break-words whitespace-normal">
-                        {c}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {table.rows.map((row, i) => (
-                    <tr key={i}>
-                      {row.map((cell, j) => (
-                        <td key={j} className={`break-words whitespace-normal ${j === 0 ? 'font-semibold' : ''}`}>
-                          <Cell value={cell} />
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {table.footnotes && table.footnotes.length > 0 && (
-              <ul className="text-base-content/70 list-inside list-disc space-y-1 text-sm">
-                {table.footnotes.map((f) => (
-                  <li key={f}>{f}</li>
+        <div className="max-w-full overflow-x-auto">
+          <table className="table-zebra table-sm table w-full">
+            <thead>
+              <tr>
+                {table.columns.map((c) => (
+                  <th key={c} className="break-words whitespace-normal">
+                    {c}
+                  </th>
                 ))}
-              </ul>
-            )}
-            {table.njNote && (
-              <p className="bg-warning/10 border-warning/40 rounded-xl border p-3 text-sm">
-                🗽 <strong>New Jersey:</strong> {table.njNote}
-              </p>
-            )}
-            <p className="text-base-content/50 text-xs">
-              Source: {table.sourceNote}
-              {table.lastReviewed && <> · Last reviewed {table.lastReviewed}</>}
-            </p>
-          </>
+              </tr>
+            </thead>
+            <tbody>
+              {table.rows.map((row, i) => (
+                <tr key={i}>
+                  {row.map((cell, j) => (
+                    <td key={j} className={`break-words whitespace-normal ${j === 0 ? 'font-semibold' : ''}`}>
+                      <Cell value={cell} />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {table.footnotes && table.footnotes.length > 0 && (
+          <ul className="text-base-content/70 list-inside list-disc space-y-1 text-sm">
+            {table.footnotes.map((f) => (
+              <li key={f}>{f}</li>
+            ))}
+          </ul>
         )}
+        {table.njNote && (
+          <p className="bg-warning/10 border-warning/40 rounded-xl border p-3 text-sm">
+            🗽 <strong>New Jersey:</strong> {table.njNote}
+          </p>
+        )}
+        <p className="text-base-content/50 text-xs">
+          Source: {table.sourceNote}
+          {table.lastReviewed && <> · Last reviewed {table.lastReviewed}</>}
+        </p>
       </div>
     </section>
   );
@@ -158,7 +154,7 @@ export function CodebookPage() {
         </p>
       </header>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="no-print flex flex-wrap gap-2">
         <input
           type="search"
           className="input input-bordered min-w-52 flex-1"

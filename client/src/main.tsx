@@ -1,6 +1,7 @@
 import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import { HashRouter, Route, Routes } from 'react-router-dom';
+import { RouteSkeleton } from './components/RouteSkeleton';
 import { Shell } from './components/Shell';
 import { Home } from './pages/Home';
 import { CalculatorPage, LoadCalcList } from './pages/LoadCalc';
@@ -26,11 +27,7 @@ const GroundedPage = lazy(() =>
 const ToolbeltPage = lazy(() =>
   import('./pages/Toolbelt').then((m) => ({ default: m.ToolbeltPage })),
 );
-const lazyFallback = (
-  <div className="flex justify-center py-16">
-    <span className="loading loading-spinner loading-lg" aria-label="Loading" />
-  </div>
-);
+const lazyFallback = <RouteSkeleton />;
 import { ArticlePage, OhmbookList } from './pages/Ohmbook';
 import { SparkNotesList, TermPage } from './pages/SparkNotes';
 import './index.css';

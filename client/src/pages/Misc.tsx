@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Disclaimer } from '../components/Logo';
 import { exportUserData, importUserData, type UserData } from '../lib/storage';
+import { showToast } from '../lib/toast';
 import { THEMES, useAppStore } from '../stores/appStore';
 
 function dataSummary(data: UserData): string[] {
@@ -43,6 +44,7 @@ export function SettingsPage() {
     a.click();
     URL.revokeObjectURL(url);
     setMessage({ ok: true, text: 'Exported. Keep that file somewhere safe.' });
+    showToast('Backup exported. Keep that file somewhere safe.');
   };
 
   const stageImport = async (file: File) => {
@@ -52,10 +54,9 @@ export function SettingsPage() {
       setMessage(null);
     } catch (err) {
       setPendingImport(null);
-      setMessage({
-        ok: false,
-        text: err instanceof Error ? err.message : 'Could not import that file.',
-      });
+      const text = err instanceof Error ? err.message : 'Could not import that file.';
+      setMessage({ ok: false, text });
+      showToast(text, 'error');
     }
   };
 
@@ -64,6 +65,7 @@ export function SettingsPage() {
     replaceData(pendingImport);
     setPendingImport(null);
     setMessage({ ok: true, text: 'Import complete — your data is restored.' });
+    showToast('Import complete — your data is restored.');
   };
 
   useEffect(() => {
@@ -197,7 +199,7 @@ export function SettingsPage() {
       <section className="bg-base-200 space-y-2 rounded-2xl p-5">
         <h2 className="font-bold">About</h2>
         <p className="text-base-content/70 text-sm">
-          Dave&apos;s Power Panel v0.3.3 (Phase 1: Ohmbook, Load Calc, Spark
+          Dave&apos;s Power Panel v0.4.0 (Phase 1: Ohmbook, Load Calc, Spark
           Notes; Phase 2: Circuit Academy, Codebook; Phase 3: Junction,
           WireGuide, Grounded, Toolbelt). Static site, no backend, no accounts, no tracking — install
           it from your browser menu and it works offline.

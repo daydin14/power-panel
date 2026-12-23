@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Fuse from 'fuse.js';
+import { Breadcrumbs } from '../components/Breadcrumbs';
 import { GLOSSARY, GLOSSARY_CATEGORIES, termById } from '../content/glossary';
 import { useAppStore } from '../stores/appStore';
 
@@ -73,7 +74,7 @@ export function SparkNotesList() {
           <Link
             key={t.id}
             to={`/spark-notes/${t.id}`}
-            className="card bg-base-200 border-base-300 hover:border-primary/60 border transition-colors"
+            className="card bg-base-200 border-base-300 lift-card border"
           >
             <div className="card-body p-4">
               <div className="flex items-baseline justify-between gap-2">
@@ -127,9 +128,13 @@ export function TermPage() {
 
   return (
     <article className="mx-auto max-w-3xl space-y-5">
-      <Link to="/spark-notes" className="btn btn-ghost btn-sm -ml-2">
-        ← Spark Notes
-      </Link>
+      <Breadcrumbs
+        items={[
+          { label: 'Home', to: '/' },
+          { label: 'Spark Notes', to: '/spark-notes' },
+          { label: term.term },
+        ]}
+      />
       <header className="space-y-2">
         <h1 className="text-3xl font-black tracking-tight">{term.term}</h1>
         <div className="flex flex-wrap gap-1.5">
