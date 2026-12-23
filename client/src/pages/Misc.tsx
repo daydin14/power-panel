@@ -112,8 +112,8 @@ export function SettingsPage() {
       <section className="bg-base-200 space-y-3 rounded-2xl p-5">
         <h2 className="font-bold">Your data</h2>
         <p className="text-base-content/70 text-sm">
-          Theme, recent items, quiz progress, flashcard mastery, and streaks
-          live only in this browser. Export a backup, or import one
+          Theme, recent items, quiz progress, flashcard mastery, streaks,
+          checklist checks, and panel schedules live only in this browser. Export a backup, or import one
           on a new device.
         </p>
         <div className="flex flex-wrap gap-2">
@@ -146,8 +146,9 @@ export function SettingsPage() {
       <section className="bg-base-200 space-y-2 rounded-2xl p-5">
         <h2 className="font-bold">About</h2>
         <p className="text-base-content/70 text-sm">
-          Dave&apos;s Power Panel v0.2.0 (Phase 1: Ohmbook, Load Calc, Spark
-          Notes; Phase 2: Circuit Academy, Codebook). Static site, no backend, no accounts, no tracking — install
+          Dave&apos;s Power Panel v0.3.0 (Phase 1: Ohmbook, Load Calc, Spark
+          Notes; Phase 2: Circuit Academy, Codebook; Phase 3: Junction,
+          WireGuide, Grounded, Toolbelt). Static site, no backend, no accounts, no tracking — install
           it from your browser menu and it works offline.
         </p>
         <Disclaimer compact />
