@@ -202,3 +202,45 @@ body {
   border-color: var(--chkbg);
   color: var(--chkfg);
 }
+
+/* v0.3.2: revealed quiz/game choices. DaisyUI's disabled rule
+   (.btn:is(:disabled,[disabled],[aria-disabled=true])) strips the button
+   fill (--btn-bg: transparent, background 10% mix) and fades text to a
+   20% color-mix, overriding btn-success/btn-error and any opacity
+   utility — that's why polish's disabled:opacity-100 didn't take.
+   Revealed choices therefore never get disabled/aria-disabled; these
+   unlayered classes (which beat DaisyUI's layered rules) paint solid
+   fills at full opacity. */
+.choice-correct {
+  background-color: var(--color-success);
+  color: var(--color-success-content);
+  border-color: var(--color-success);
+  opacity: 1;
+}
+.choice-wrong {
+  background-color: var(--color-error);
+  color: var(--color-error-content);
+  border-color: var(--color-error);
+  opacity: 1;
+}
+.choice-other {
+  background-color: var(--color-base-100);
+  color: var(--color-base-content);
+  border-color: color-mix(in oklch, var(--color-base-content) 35%, transparent);
+  opacity: 1;
+}
+
+/* v0.3.2: horizontal card strip (Home "Continue") — scrollable with snap,
+   no raw scrollbar, fade at the right edge as the affordance. */
+.scroll-strip {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-snap-type: x mandatory;
+  mask-image: linear-gradient(to right, black calc(100% - 2.5rem), transparent);
+}
+.scroll-strip::-webkit-scrollbar {
+  display: none;
+}
+.scroll-strip > * {
+  scroll-snap-align: start;
+}
