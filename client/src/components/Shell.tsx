@@ -156,7 +156,7 @@ export function GlobalSearch({ autoFocus = false }: { autoFocus?: boolean }) {
         />
       </label>
       {open && (
-        <ul className="menu bg-base-200 rounded-box absolute right-0 left-0 z-50 mt-2 max-h-[70dvh] overflow-y-auto overscroll-contain p-2 shadow-2xl">
+        <ul className="menu bg-base-200 rounded-box absolute right-0 left-0 z-50 mt-2 max-h-[70dvh] overflow-x-hidden overflow-y-auto overscroll-contain p-2 shadow-2xl">
           {results.length === 0 && (
             <li className="text-base-content/60 px-3 py-2 text-sm">
               No matches for “{query}” yet.
@@ -166,13 +166,13 @@ export function GlobalSearch({ autoFocus = false }: { autoFocus?: boolean }) {
             <li key={`${r.kind}-${r.id}`}>
               <button
                 onClick={() => go(r)}
-                className="flex w-full flex-col items-start gap-0.5 text-left whitespace-normal"
+                className="flex w-full min-w-0 max-w-full flex-col items-start gap-0.5 text-left whitespace-normal"
               >
-                <span className="font-semibold whitespace-normal">
+                <span className="max-w-full font-semibold break-words whitespace-normal">
                   <span className="badge badge-sm badge-outline mr-2 capitalize">{r.kind}</span>
                   {r.title}
                 </span>
-                <span className="text-base-content/60 text-xs whitespace-normal">{r.subtitle}</span>
+                <span className="text-base-content/60 max-w-full text-xs break-words whitespace-normal">{r.subtitle}</span>
               </button>
             </li>
           ))}
