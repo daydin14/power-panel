@@ -187,7 +187,7 @@ Later: motor FLA/overcurrent, transformer sizing, service load calc
   room, working clearances — all NEC-edition-tagged
 - Daily drill card on home; progress dashboard
 
-### Phase 3 — Field depth: Junction, WireGuide, Grounded, Toolbelt
+### Phase 3 — Field depth: Junction, WireGuide, Grounded, Toolbelt ✅ built (v0.3.0, 2026-12-23)
 - **WireGuide:** searchable how-to procedures (tools/materials, safety
   first, numbered steps), cross-linked to Junction diagrams; built
   alongside Junction so procedures and diagrams link to each other
@@ -201,6 +201,10 @@ Later: motor FLA/overcurrent, transformer sizing, service load calc
   panel schedule builder, loadout lists
 - Exam-prep tracks (apprentice → journeyman mock exams) if question bank
   is deep enough; otherwise Phase 4
+- As built: 7 interactive diagrams, blueprint symbol decoder, 4 scenarios;
+  11 WireGuide procedures; 6 troubleshooting trees, 3 meter guides,
+  interactive LOTO, PPE article; 4 checklists, panel schedule builder,
+  4 loadouts. Storage schema v3. Exam-prep tracks deferred to Phase 4.
 
 ### Later / only if wanted
 - **AI assistant** ("explain this simply", ask over glossary/codebook,
