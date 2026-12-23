@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-theme="panel-dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/power-panel/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#171a21" />
+    <meta
+      name="description"
+      content="Dave's Power Panel — handbook, field calculators, glossary, and learning tools for electricians. Plain English, NEC-referenced, works offline."
+    />
+    <title>Dave's Power Panel — DP²</title>
+    <script>
+      // Apply the saved theme before first paint to avoid a flash.
+      try {
+        var raw = localStorage.getItem('power-panel:user-data');
+        if (raw) {
+          var data = JSON.parse(raw);
+          if (data && data.settings && data.settings.theme) {
+            document.documentElement.setAttribute('data-theme', data.settings.theme);
+          }
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
