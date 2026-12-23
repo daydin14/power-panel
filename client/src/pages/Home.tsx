@@ -62,7 +62,7 @@ export function Home() {
       {recents.length > 0 && (
         <section aria-label="Continue where you left off">
           <h2 className="mb-3 text-lg font-bold">Continue where you left off</h2>
-          <div className="flex gap-2 overflow-x-auto pb-1">
+          <div className="scroll-strip flex gap-2 overflow-x-auto pb-1">
             {recents.map((r) => (
               <Link
                 key={r.path}
@@ -114,7 +114,7 @@ export function Home() {
       <footer className="space-y-2 pt-2">
         <Disclaimer />
         <p className="text-base-content/50 text-xs">
-          v0.3.1 · All nine sections live · Built in phases, one pull request per phase. Your
+          v0.3.2 · All nine sections live · Built in phases, one pull request per phase. Your
           data stays in your browser — export it anytime from Settings.
         </p>
       </footer>
