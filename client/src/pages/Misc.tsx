@@ -146,7 +146,7 @@ export function SettingsPage() {
       <section className="bg-base-200 space-y-2 rounded-2xl p-5">
         <h2 className="font-bold">About</h2>
         <p className="text-base-content/70 text-sm">
-          Dave&apos;s Power Panel v0.3.1 (Phase 1: Ohmbook, Load Calc, Spark
+          Dave&apos;s Power Panel v0.3.2 (Phase 1: Ohmbook, Load Calc, Spark
           Notes; Phase 2: Circuit Academy, Codebook; Phase 3: Junction,
           WireGuide, Grounded, Toolbelt). Static site, no backend, no accounts, no tracking — install
           it from your browser menu and it works offline.
