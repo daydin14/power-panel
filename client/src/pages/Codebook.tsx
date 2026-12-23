@@ -68,12 +68,14 @@ function TableCard({
         {table.summary && <p className="text-base-content/80">{table.summary}</p>}
         {open && (
           <>
-            <div className="overflow-x-auto">
+            <div className="max-w-full overflow-x-auto">
               <table className="table-zebra table-sm table w-full">
                 <thead>
                   <tr>
                     {table.columns.map((c) => (
-                      <th key={c}>{c}</th>
+                      <th key={c} className="break-words whitespace-normal">
+                        {c}
+                      </th>
                     ))}
                   </tr>
                 </thead>
@@ -81,7 +83,7 @@ function TableCard({
                   {table.rows.map((row, i) => (
                     <tr key={i}>
                       {row.map((cell, j) => (
-                        <td key={j} className={j === 0 ? 'font-semibold' : ''}>
+                        <td key={j} className={`break-words whitespace-normal ${j === 0 ? 'font-semibold' : ''}`}>
                           <Cell value={cell} />
                         </td>
                       ))}
