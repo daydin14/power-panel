@@ -3,10 +3,14 @@ import { ARTICLES } from '../content/articles';
 import { CALCULATORS } from '../content/calculators';
 import { CODEBOOK_TABLES } from '../content/codebook';
 import { GLOSSARY } from '../content/glossary';
+import { DIAGRAMS, SCENARIOS } from '../content/junction';
+import { PROCEDURES } from '../content/procedures';
+import { TROUBLE_TREES } from '../content/grounded';
+import { CHECKLISTS } from '../content/toolbelt';
 import { SECTIONS } from '../content/sections';
 
 export interface SearchEntry {
-  kind: 'article' | 'term' | 'calculator' | 'section' | 'table';
+  kind: 'article' | 'term' | 'calculator' | 'section' | 'table' | 'procedure' | 'diagram' | 'tree' | 'checklist' | 'scenario';
   id: string;
   title: string;
   subtitle: string;
@@ -47,6 +51,46 @@ export const SEARCH_INDEX: SearchEntry[] = [
     path: `/codebook?table=${t.id}`,
     keywords: t.keywords ?? '',
   })),
+  ...PROCEDURES.map<SearchEntry>((p) => ({
+    kind: 'procedure',
+    id: p.id,
+    title: p.title,
+    subtitle: `WireGuide · ${p.summary}`,
+    path: `/wireguide?procedure=${p.id}`,
+    keywords: `${p.keywords ?? ''} ${p.difficulty} ${p.necRef ?? ''}`,
+  })),
+  ...DIAGRAMS.map<SearchEntry>((d) => ({
+    kind: 'diagram',
+    id: d.id,
+    title: d.title,
+    subtitle: `Junction diagram · ${d.summary}`,
+    path: `/junction?diagram=${d.id}`,
+    keywords: d.keywords ?? '',
+  })),
+  ...SCENARIOS.map<SearchEntry>((s) => ({
+    kind: 'scenario',
+    id: s.id,
+    title: s.title,
+    subtitle: `Junction scenario · ${s.summary}`,
+    path: `/junction?scenario=${s.id}`,
+    keywords: s.keywords ?? '',
+  })),
+  ...TROUBLE_TREES.map<SearchEntry>((t) => ({
+    kind: 'tree',
+    id: t.id,
+    title: t.title,
+    subtitle: `Grounded troubleshooting · ${t.symptom}`,
+    path: `/grounded?tree=${t.id}`,
+    keywords: t.keywords ?? '',
+  })),
+  ...CHECKLISTS.map<SearchEntry>((c) => ({
+    kind: 'checklist',
+    id: c.id,
+    title: c.title,
+    subtitle: `Toolbelt checklist · ${c.summary}`,
+    path: `/toolbelt?tab=checklists&checklist=${c.id}`,
+    keywords: c.jobType,
+  })),
   ...SECTIONS.map<SearchEntry>((s) => ({
     kind: 'section',
     id: s.id,
@@ -73,18 +117,3 @@ export function searchAll(query: string, limit = 12): SearchEntry[] {
   return fuse.search(q, { limit }).map((r) => r.item);
 }
 
-const glossaryFuse = new Fuse(GLOSSARY, {
-  keys: [
-    { name: 'term', weight: 3 },
-    { name: 'aka', weight: 2 },
-    { name: 'definition', weight: 1 },
-  ],
-  threshold: 0.35,
-  ignoreLocation: true,
-});
-
-export function searchGlossary(query: string) {
-  const q = query.trim();
-  if (!q) return GLOSSARY;
-  return glossaryFuse.search(q).map((r) => r.item);
-}
