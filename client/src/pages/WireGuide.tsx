@@ -52,11 +52,15 @@ export function WireGuidePage() {
         <header className="space-y-2">
           <h1 className="text-3xl font-black tracking-tight">🛠️ {procedure.title}</h1>
           <p className="text-base-content/70 text-lg">{procedure.summary}</p>
-          <div className="flex flex-wrap items-center gap-1.5 text-sm">
-            <span className="badge badge-primary capitalize">{procedure.difficulty}</span>
-            {procedure.estMinutes && <span className="badge badge-outline">⏱ ~{procedure.estMinutes} min</span>}
-            {procedure.necRef && <span className="badge badge-outline">{procedure.necRef}</span>}
-            <span className="text-base-content/50">Reviewed {procedure.lastReviewed}</span>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-2 text-sm">
+            <span className="badge badge-primary shrink-0 capitalize">{procedure.difficulty}</span>
+            {procedure.estMinutes && (
+              <span className="badge badge-outline shrink-0">⏱ ~{procedure.estMinutes} min</span>
+            )}
+            {procedure.necRef && <span className="badge badge-outline shrink-0">{procedure.necRef}</span>}
+            <span className="text-base-content/50 shrink-0 whitespace-nowrap">
+              Reviewed {procedure.lastReviewed}
+            </span>
           </div>
         </header>
 
