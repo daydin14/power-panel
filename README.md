@@ -1,10 +1,14 @@
 # Dave's Power Panel ⚡ DP²
 
+[![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://reactjs.org/)
+[![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![daisyUI](https://img.shields.io/badge/daisyUI-1ad1a5?style=for-the-badge&logo=daisyui&logoColor=white)](https://daisyui.com/)
+
 A handbook, field-tool, and learning platform for electricians — apprentice
 to journeyman. Learn the theory, look up the term, run the calculation,
 follow the procedure, all in one panel.
-
-**Live:** https://daydin14.github.io/power-panel/
 
 ## Sections
 
@@ -54,15 +58,16 @@ one pull request per phase.
 - **Polish 2 (v0.3.2):** quiz/game choice contrast, Home continue strip, Codebook filter polish, Settings/package version bump.
 
 **Phase 3 (v0.3.0) — built:** **Junction** (7 interactive SVG wiring
-  diagrams — single-pole, 3-way, 4-way, GFCI line/load, receptacle
-  pigtail vs feed-through, subpanel feeder, ceiling fan/light — plus a
-  blueprint symbol decoder and scenario walkthroughs), **WireGuide**
-  (11 step-by-step procedures, safety rendered first), **Grounded**
-  (6 troubleshooting decision trees, meter guides, interactive LOTO
-  checklist, PPE/arc-flash basics), **Toolbelt** (checklist templates
-  with persisted check state + print/CSV/JSON export, panel schedule
-  builder, loadouts by job type). All nine sections live. User-data
-  schema migrated v2 → v3 (toolbelt added, nothing lost).
+diagrams — single-pole, 3-way, 4-way, GFCI line/load, receptacle
+pigtail vs feed-through, subpanel feeder, ceiling fan/light — plus a
+blueprint symbol decoder and scenario walkthroughs), **WireGuide**
+(11 step-by-step procedures, safety rendered first), **Grounded**
+(6 troubleshooting decision trees, meter guides, interactive LOTO
+checklist, PPE/arc-flash basics), **Toolbelt** (checklist templates
+with persisted check state + print/CSV/JSON export, panel schedule
+builder, loadouts by job type). All nine sections live. User-data
+schema migrated v2 → v3 (toolbelt added, nothing lost).
+
 - **Polish 3 (v0.3.3):** tablet (768–1023px) section nav +
   search; mobile More menu so all nine sections are reachable; PWA
   updates prompt before reload (in-progress quizzes/games survive);
